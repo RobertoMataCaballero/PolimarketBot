@@ -20,7 +20,8 @@ client = ClobClient(host, key=key, chain_id=chain_id, signature_type=1, funder=P
 ### Initialization of a client that trades directly from an EOA.
 #client = ClobClient(host, key=key, chain_id=chain_id)
 
-client.set_api_creds(client.create_or_derive_api_creds())
+#creds = client.create_or_derive_api_creds()
+#client.set_api_creds(creds)
 
 """
 ## Create and sign a limit order buying 5 tokens for 0.010c each
