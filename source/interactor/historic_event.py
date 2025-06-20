@@ -1,0 +1,26 @@
+import json
+
+from source.dates.et_timezone import get_et_datetime
+from source.dates.iso_dates import get_datetime_from_iso
+from source.interactor.event_times import get_event_times_daily
+from source.polymarket.events import get_event
+from source.polymarket.historic_price import get_historic_prices
+
+
+def get_historic_event(event_id: int):
+    event = get_event(event_id)
+    date_str = event["endDate"]
+    date = get_datetime_from_iso(date_str)
+    date_et = get_et_datetime(date)
+    times = get_event_times_daily(date_et)
+    start_timestamp = times.first_day.timestamp()
+    end_timestamp = times.last_day.timestamp()
+    clob_str = event["markets"][0]["clobTokenIds"]
+    token = json.loads(clob_str)[0]
+    json_historic = get_historic_prices(token, start_timestamp, end_timestamp, interval="1d")
+    return json_historic
+
+def debug():
+    event_id = 21294
+    historic = get_historic_event(event_id)
+    print(historic)
