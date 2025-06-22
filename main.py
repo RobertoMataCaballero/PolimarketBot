@@ -5,10 +5,10 @@ from source.polymarket.series import get_serie
 
 def startup():
     print("Starting up...")
-    #get_status()
+    get_status()
     #get_balance()
     #get_series()
-    get_historic_prices()
+    #get_historic_prices()
 
 if __name__ == '__main__':
     startup()

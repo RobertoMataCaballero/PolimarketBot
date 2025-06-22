@@ -1,5 +1,5 @@
-from source.interactor.historic_event import get_historic_event
-from source.polymarket.series import get_serie_events, slug_btc_updown_daily, slug_russia_ukraine_ceasefire
+from source.interactor.analysis.historic_event import get_historic_event
+from source.polymarket.series import get_serie_events
 
 
 def get_historic_serie(slug: str):
@@ -21,7 +21,7 @@ def get_historic_serie(slug: str):
     return array
 
 def debug():
-    slug = slug_btc_updown_daily
+    slug = "asdfgdgssd"
     result = get_historic_serie(slug)
     print(result)
 

@@ -2,7 +2,7 @@ import json
 
 from source.dates.et_timezone import get_et_datetime
 from source.dates.iso_dates import get_datetime_from_iso
-from source.interactor.event_times import get_event_times_daily
+from source.interactor.analysis.event_times import get_event_times_daily
 from source.polymarket.events import get_event
 from source.polymarket.historic_price import get_historic_prices
 
