@@ -1,14 +1,24 @@
 # Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
-from source.interactor.main import get_balance, get_status
-from source.polymarket.historic_price import get_historic_prices
-from source.polymarket.series import get_serie
+import time
+
+import schedule
+
+from source.interactor.btc.job import start_jobs
+from source.interactor.main import get_status
+
 
 def startup():
     print("Starting up...")
     get_status()
-    #get_balance()
-    #get_series()
-    #get_historic_prices()
+    start_jobs()
+    loop()
+
+def loop():
+    print("Scheduler started. Press Ctrl+C to exit.")
+    # Keep the script running to allow the scheduler to operate
+    while True:
+        schedule.run_pending()
+        time.sleep(1)
 
 if __name__ == '__main__':
     startup()

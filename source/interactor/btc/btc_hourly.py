@@ -1,52 +1,129 @@
+import calendar
+import time
 from source.dates.et_timezone import get_et_datetime_now
+from source.polymarket.client import client
+from source.polymarket.events import get_event
+from source.polymarket.series import slug_btc_updown_hourly, get_serie_events
+from py_clob_client.order_builder.constants import BUY
 
 current_event_id = 0
 token_up = ""
 token_down = ""
+price_up = 0.0
+price_down = 0.0
 already_bought_linear = False
 already_bought_flip = False
+
 buy_quantity_linear = 2.0  # $2 dollar
 buy_quantity_flip = 1.0  # $1 dollar
 
 
 def get_current_event_id() -> int:
-    hour = get_et_datetime_now().hour
-    return current_event_id
+    global current_event_id
+    serie = get_serie_events(slug_btc_updown_hourly)
+    datetime = get_et_datetime_now()
+    hour_am_pm = f"{datetime.hour % 12 or 12}{datetime.strftime('%p')}"  # e.g., '11PM'
+    hour = datetime.hour
+    day = datetime.day
+    month = calendar.month_name[datetime.month]
+    for event in serie:
+        is_event_closed = event["closed"]
+        if is_event_closed:
+            continue
+        title: str = event["title"]
+        expected_title = f"{month} {day}, {hour_am_pm}"
+        if expected_title in title:
+            return set_current_event(event)
+    # Not found
+    current_event_id = 0
+    return 0
 
 
-def set_current_event_id(event_id: int) -> int:
+def set_current_event(event) -> int:
     global current_event_id
     global token_up
     global token_down
+    global price_up
+    global price_down
     global already_bought_linear
     global already_bought_flip
+
+    event_id: int = event["id"]
+    title: str = event["title"]
 
     if event_id == current_event_id:
         return current_event_id
     current_event_id = event_id
-    token_up = ""
-    token_down = ""
+    event_from_endpoint = get_event(event_id)
+    condition_id = event_from_endpoint["markets"][0]["conditionId"]
+    market = client.get_market(condition_id)
+    tokens = market["tokens"]
+    token_up = tokens[0]["token_id"]
+    token_down = tokens[1]["token_id"]
     already_bought_linear = False
     already_bought_flip = False
+    price_up = 0.0
+    price_down = 0.0
+    time.sleep(1)  # Pauses execution for 1 second
+    get_prices()
+    print("Current event id", current_event_id, "title", title, "tokens", token_up, token_down)
 
     return current_event_id
 
 
-def get_price() -> float:
-    return 0.0
+def get_prices():
+    global price_up
+    global price_down
+    price_up = get_price(token_up)
+    price_down = get_price(token_down)
+
+def get_price(token: str) -> float:
+    price: float = float(client.get_price(token, side=BUY)["price"])
+    return round(price * 100, 3)
+
+def get_winning_token() -> str:
+    if price_up > price_down:
+        return token_up
+    return token_down
+
+def get_winning_price() -> float:
+    if price_up > price_down:
+        return price_up
+    return price_down
+
+def get_losing_token() -> str:
+    if price_up > price_down:
+        return token_down
+    return token_up
+
+def get_losing_price() -> float:
+    if price_up > price_down:
+        return price_down
+    return price_up
+
+def buy_job():
+    datetime = get_et_datetime_now()
+    minute = datetime.minute
+    if minute >= 59 and minute <= 2:
+        return
+    get_prices()
+    if should_buy_start():
+        buy_start()
+    if should_buy_end():
+        buy_end()
 
 
 # Start
 def is_near_start() -> bool:
     datetime = get_et_datetime_now()
-    if 7 < datetime.minute <= 10:
+    if 5 < datetime.minute <= 10:
         return True
     return False
 
 
 def is_worth_start() -> bool:
-    price = get_price()
-    if 30 >= price >= 70:
+    price = get_winning_price()
+    if price >= 62:
         return True
     return False
 
@@ -58,22 +135,27 @@ def should_buy_start() -> bool:
 
 
 def buy_start() -> bool:
+    token = get_winning_token()
+    price = get_winning_price()
     global already_bought_linear
     already_bought_linear = True
+    print(f"Bought winning at {price}, token {token}")
     return True
 
 
 # End
 def is_near_end() -> bool:
     datetime = get_et_datetime_now()
+    if 10 < datetime.minute <= 20:
+        return True
     if 51 < datetime.minute <= 55:
         return True
     return False
 
 
 def is_worth_end() -> bool:
-    price = get_price()
-    if price > 10 or price < 90:
+    price = get_losing_price()
+    if price <= 16:
         return True
     return False
 
@@ -85,6 +167,14 @@ def should_buy_end() -> bool:
 
 
 def buy_end() -> bool:
+    token = get_losing_token()
+    price = get_losing_price()
     global already_bought_flip
     already_bought_flip = True
+    print(f"Bought losing at {price}, token {token}")
     return True
+
+
+def debug():
+    get_current_event_id()
+    print("Current event id", current_event_id)

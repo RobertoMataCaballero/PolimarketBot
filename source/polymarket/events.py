@@ -11,7 +11,6 @@ def get_event(event_id: int):
 
     response = requests.request("GET", url, params=querystring, verify=isDebugActive != True)
     json = response.json()[0]
-    print(json["id"])
     return json
 
 
