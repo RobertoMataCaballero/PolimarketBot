@@ -7,7 +7,11 @@ Type=simple
 User=botpoly
 StandardInput=tty-force
 WorkingDirectory=/home/botpoly/polymarket-bot
-ExecStart=python3 "/home/botpoly/polymarket-bot/main.py"
+ExecStart=python3 -u "/home/botpoly/polymarket-bot/main.py"
+EnvironmentFile=/home/botpoly/botpoly.conf
+StandardOutput=journal+console
+StandardError=journal+console
+SyslogIdentifier=botpoly
 
 [Install]
 WantedBy=multi-user.target
