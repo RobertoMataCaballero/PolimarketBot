@@ -12,5 +12,3 @@ def debug():
     date = get_datetime_from_iso(iso_date)
     et_date = get_et_datetime(date)
     print("Date:", date, et_date)
-
-debug()

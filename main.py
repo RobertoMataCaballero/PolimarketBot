@@ -3,6 +3,7 @@ import time
 
 import schedule
 
+from source.dates.esp_timezone import debug
 from source.interactor.btc.job import start_jobs
 from source.interactor.main import get_status
 
@@ -10,6 +11,7 @@ from source.interactor.main import get_status
 def startup():
     print("Starting up...")
     get_status()
+    debug()
     start_jobs()
     loop()
 

@@ -47,5 +47,3 @@ def debug():
     print(f"ET past 12:00?: {'Yes' if is_past_noon_et() else 'No'}")
     bet_date = get_et_date_for_dailies()
     print(f"So for bets we use {bet_date}, day {bet_date.day}, month {calendar.month_name[bet_date.month]} ({bet_date.month}), year {bet_date.year}")
-
-debug()

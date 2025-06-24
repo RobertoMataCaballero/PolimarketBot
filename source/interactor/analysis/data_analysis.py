@@ -24,5 +24,3 @@ def debug():
     slug = "asdfgdgssd"
     result = get_historic_serie(slug)
     print(result)
-
-debug()

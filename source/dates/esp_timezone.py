@@ -13,5 +13,3 @@ def debug():
     print("Today      ", datetime.now())
     print("Today ESP  ", get_esp_datetime(datetime.now()))
     print("Today ET   ", get_et_datetime(datetime.now()))
-
-debug()

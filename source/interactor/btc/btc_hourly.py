@@ -1,10 +1,13 @@
 import calendar
 import time
+
+from py_clob_client.clob_types import OrderType, OrderArgs
+
 from source.dates.et_timezone import get_et_datetime_now
 from source.polymarket.client import client
 from source.polymarket.events import get_event
 from source.polymarket.series import slug_btc_updown_hourly, get_serie_events
-from py_clob_client.order_builder.constants import BUY
+from py_clob_client.order_builder.constants import BUY, SELL
 
 current_event_id = 0
 token_up = ""
@@ -78,7 +81,7 @@ def get_prices():
     price_down = get_price(token_down)
 
 def get_price(token: str) -> float:
-    price: float = float(client.get_price(token, side=BUY)["price"])
+    price: float = float(client.get_price(token, side=SELL)["price"])
     return round(price * 100, 3)
 
 def get_winning_token() -> str:
@@ -117,6 +120,7 @@ def print_prices():
     print(f"Price up: {price_up} - Price down: {price_down}")
     print(f"Token up: {token_up} - Token down: {token_down}")
 
+
 # Start
 def is_near_start() -> bool:
     datetime = get_et_datetime_now()
@@ -144,6 +148,19 @@ def buy_start() -> bool:
     global already_bought_linear
     already_bought_linear = True
     print(f"Bought winning at {price} at {get_et_datetime_now().minute}, token {token}")
+    buy_price = price/100
+    size = round((buy_quantity_linear * 100)/price, 0) + 1
+    order_args = OrderArgs(
+        price=buy_price,
+        size=size,
+        side=BUY,
+        token_id=token,  # Token ID you want to purchase goes here.
+    )
+    signed_order = client.create_order(order_args)
+
+    ## FOK(Fill-Or-Kill) Order
+    resp = client.post_order(signed_order, OrderType.FAK)
+    print(resp)
     return True
 
 
@@ -176,6 +193,20 @@ def buy_end() -> bool:
     global already_bought_flip
     already_bought_flip = True
     print(f"Bought losing at {price} at {get_et_datetime_now().minute}, token {token}")
+
+    buy_price = price/100
+    size = round((buy_quantity_flip * 100)/price, 0) + 1
+    order_args = OrderArgs(
+        price=buy_price,
+        size=size,
+        side=BUY,
+        token_id=token,  # Token ID you want to purchase goes here.
+    )
+    signed_order = client.create_order(order_args)
+
+    ## FOK(Fill-Or-Kill) Order
+    resp = client.post_order(signed_order, OrderType.FAK)
+    print(resp)
     return True
 
 

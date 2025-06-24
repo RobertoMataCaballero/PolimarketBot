@@ -24,5 +24,3 @@ def get_status():
 def debug():
     get_balance()
     #get_status()
-
-debug()
