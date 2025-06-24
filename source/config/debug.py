@@ -1,1 +1,1 @@
-isDebugActive = True
+isDebugActive = False

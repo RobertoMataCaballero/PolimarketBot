@@ -104,7 +104,7 @@ def get_losing_price() -> float:
 def buy_job():
     datetime = get_et_datetime_now()
     minute = datetime.minute
-    if minute >= 59 and minute <= 2:
+    if minute >= 59 or minute <= 2:
         return
     get_prices()
     if should_buy_start():
@@ -112,6 +112,10 @@ def buy_job():
     if should_buy_end():
         buy_end()
 
+def print_prices():
+    get_prices()
+    print(f"Price up: {price_up} - Price down: {price_down}")
+    print(f"Token up: {token_up} - Token down: {token_down}")
 
 # Start
 def is_near_start() -> bool:
@@ -139,7 +143,7 @@ def buy_start() -> bool:
     price = get_winning_price()
     global already_bought_linear
     already_bought_linear = True
-    print(f"Bought winning at {price}, token {token}")
+    print(f"Bought winning at {price} at {get_et_datetime_now().minute}, token {token}")
     return True
 
 
@@ -171,7 +175,7 @@ def buy_end() -> bool:
     price = get_losing_price()
     global already_bought_flip
     already_bought_flip = True
-    print(f"Bought losing at {price}, token {token}")
+    print(f"Bought losing at {price} at {get_et_datetime_now().minute}, token {token}")
     return True
 
 
