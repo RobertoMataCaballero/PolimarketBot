@@ -80,29 +80,35 @@ def get_prices():
     price_up = get_price(token_up)
     price_down = get_price(token_down)
 
+
 def get_price(token: str) -> float:
     price: float = float(client.get_price(token, side=SELL)["price"])
     return round(price * 100, 3)
+
 
 def get_winning_token() -> str:
     if price_up > price_down:
         return token_up
     return token_down
 
+
 def get_winning_price() -> float:
     if price_up > price_down:
         return price_up
     return price_down
+
 
 def get_losing_token() -> str:
     if price_up > price_down:
         return token_down
     return token_up
 
+
 def get_losing_price() -> float:
     if price_up > price_down:
         return price_down
     return price_up
+
 
 def buy_job():
     datetime = get_et_datetime_now()
@@ -114,6 +120,7 @@ def buy_job():
         buy_start()
     if should_buy_end():
         buy_end()
+
 
 def print_prices():
     get_prices()
@@ -148,8 +155,8 @@ def buy_start() -> bool:
     global already_bought_linear
     already_bought_linear = True
     print(f"Bought winning at {price} at {get_et_datetime_now().minute}, token {token}")
-    buy_price = price/100
-    size = round((buy_quantity_linear * 100)/price, 0) + 1
+    buy_price = price / 100
+    size = round((buy_quantity_linear * 100) / price, 0) + 1
     order_args = OrderArgs(
         price=buy_price,
         size=size,
@@ -158,9 +165,14 @@ def buy_start() -> bool:
     )
     signed_order = client.create_order(order_args)
 
-    ## FOK(Fill-Or-Kill) Order
-    resp = client.post_order(signed_order, OrderType.FAK)
-    print(resp)
+    try:
+        ## Fill and Kill (FAK) Order
+        resp = client.post_order(signed_order, OrderType.FAK)
+        print(resp)
+    except Exception as e:
+        print(f"Error posting order: {e}")
+        already_bought_linear = False
+        return False
     return True
 
 
@@ -194,8 +206,8 @@ def buy_end() -> bool:
     already_bought_flip = True
     print(f"Bought losing at {price} at {get_et_datetime_now().minute}, token {token}")
 
-    buy_price = price/100
-    size = round((buy_quantity_flip * 100)/price, 0) + 1
+    buy_price = price / 100
+    size = round((buy_quantity_flip * 100) / price, 0) + 1
     order_args = OrderArgs(
         price=buy_price,
         size=size,
@@ -204,9 +216,15 @@ def buy_end() -> bool:
     )
     signed_order = client.create_order(order_args)
 
-    ## FOK(Fill-Or-Kill) Order
-    resp = client.post_order(signed_order, OrderType.FAK)
-    print(resp)
+
+    try:
+        ## Fill and Kill (FAK) Order
+        resp = client.post_order(signed_order, OrderType.FAK)
+        print(resp)
+    except Exception as e:
+        print(f"Error posting order: {e}")
+        already_bought_flip = False
+        return False
     return True
 
 
