@@ -16,6 +16,8 @@ price_up = 0.0
 price_down = 0.0
 already_bought_linear = False
 already_bought_flip = False
+is_going_to_flip = False
+abandoned_50 = False
 
 buy_quantity_linear = 2.0  # $2 dollar
 buy_quantity_flip = 1.0  # $1 dollar
@@ -50,6 +52,8 @@ def set_current_event(event) -> int:
     global price_down
     global already_bought_linear
     global already_bought_flip
+    global is_going_to_flip
+    global abandoned_50
 
     event_id: int = event["id"]
     title: str = event["title"]
@@ -65,6 +69,8 @@ def set_current_event(event) -> int:
     token_down = tokens[1]["token_id"]
     already_bought_linear = False
     already_bought_flip = False
+    is_going_to_flip = False
+    abandoned_50 = False
     price_up = 0.0
     price_down = 0.0
     time.sleep(1)  # Pauses execution for 1 second
@@ -79,6 +85,7 @@ def get_prices():
     global price_down
     price_up = get_price(token_up)
     price_down = get_price(token_down)
+    check_50_abandoned()
 
 
 def get_price(token: str) -> float:
@@ -109,6 +116,19 @@ def get_losing_price() -> float:
         return price_down
     return price_up
 
+def check_50_abandoned():
+    global abandoned_50
+    global is_going_to_flip
+    winning_price = get_winning_price()
+
+    if abandoned_50 and 50 > winning_price > 55:
+        is_going_to_flip = True
+        print("Possible flip")
+        return
+
+    if get_winning_price() > 60:
+        abandoned_50 = True
+        return
 
 def buy_job():
     datetime = get_et_datetime_now()
@@ -131,7 +151,7 @@ def print_prices():
 # Start
 def is_near_start() -> bool:
     datetime = get_et_datetime_now()
-    if 5 < datetime.minute <= 10:
+    if 3 < datetime.minute <= 10:
         return True
     return False
 
@@ -194,8 +214,7 @@ def is_worth_end() -> bool:
 
 
 def should_buy_end() -> bool:
-    return False
-    if not already_bought_flip and is_near_end() and is_worth_end():
+    if not already_bought_flip and is_going_to_flip and is_worth_end():
         return True
     return False
 
