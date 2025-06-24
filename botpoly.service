@@ -1,0 +1,13 @@
+[Unit]
+Description=Servicio del bot de Polymarket
+After=network.target
+
+[Service]
+Type=simple
+User=botpoly
+StandardInput=tty-force
+WorkingDirectory=/home/botpoly/polymarket-bot
+ExecStart=python3 "/home/botpoly/polymarket-bot/main.py"
+
+[Install]
+WantedBy=multi-user.target
