@@ -164,6 +164,7 @@ def is_worth_start() -> bool:
 
 
 def should_buy_start() -> bool:
+    return False
     if not already_bought_linear and is_near_start() and is_worth_start():
         return True
     return False
