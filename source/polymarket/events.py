@@ -10,8 +10,8 @@ def get_event(event_id: int):
     querystring = {"id": event_id}
 
     response = requests.request("GET", url, params=querystring, verify=isDebugActive != True)
-    json = response.json()[0]
-    return json
+    json = response.json()
+    return json[0] if json else None
 
 
 def debug():

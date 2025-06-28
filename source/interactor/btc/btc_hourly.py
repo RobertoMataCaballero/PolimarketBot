@@ -23,6 +23,27 @@ buy_quantity_linear = 2.0  # $2 dollar
 buy_quantity_flip = 1.0  # $1 dollar
 
 
+def reset():
+    global current_event_id
+    global token_up
+    global token_down
+    global price_up
+    global price_down
+    global already_bought_linear
+    global already_bought_flip
+    global is_going_to_flip
+    global abandoned_50
+    current_event_id = 0
+    token_up = ""
+    token_down = ""
+    price_up = 0.0
+    price_down = 0.0
+    already_bought_linear = False
+    already_bought_flip = False
+    is_going_to_flip = False
+    abandoned_50 = False
+
+
 def get_current_event_id() -> int:
     global current_event_id
     serie = get_serie_events(slug_btc_updown_hourly)
@@ -60,19 +81,17 @@ def set_current_event(event) -> int:
 
     if event_id == current_event_id:
         return current_event_id
+    reset()
     current_event_id = event_id
     event_from_endpoint = get_event(event_id)
+    if not event_from_endpoint:
+        reset()
+        return current_event_id
     condition_id = event_from_endpoint["markets"][0]["conditionId"]
     market = client.get_market(condition_id)
     tokens = market["tokens"]
     token_up = tokens[0]["token_id"]
     token_down = tokens[1]["token_id"]
-    already_bought_linear = False
-    already_bought_flip = False
-    is_going_to_flip = False
-    abandoned_50 = False
-    price_up = 0.0
-    price_down = 0.0
     time.sleep(1)  # Pauses execution for 1 second
     get_prices()
     print("Current event id", current_event_id, "title", title, "tokens", token_up, token_down)
@@ -81,6 +100,8 @@ def set_current_event(event) -> int:
 
 
 def get_prices():
+    if current_event_id == 0:
+        return
     global price_up
     global price_down
     price_up = get_price(token_up)
@@ -131,6 +152,8 @@ def check_50_abandoned():
         return
 
 def buy_job():
+    if current_event_id == 0:
+        return
     datetime = get_et_datetime_now()
     minute = datetime.minute
     if minute >= 59 or minute <= 2:
