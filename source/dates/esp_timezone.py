@@ -6,7 +6,10 @@ from source.dates.et_timezone import get_et_datetime
 esp_timezone = pytz.timezone('Europe/Madrid')
 
 def get_esp_datetime(date: datetime) -> datetime:
-    return esp_timezone.localize(date)
+    if date.tzinfo is not None: # Convert from the current timezone to Spain Time
+        return date.astimezone(esp_timezone)
+    else: # Localize naive datetime to Spain Time
+        return esp_timezone.localize(date)
 
 
 def debug():

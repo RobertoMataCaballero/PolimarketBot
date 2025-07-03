@@ -4,7 +4,8 @@ import time
 import schedule
 
 from source.dates.esp_timezone import debug
-from source.interactor.btc.job import start_jobs
+import source.interactor.btc.btc_hourly_job as btc_hourly_job
+import source.interactor.btc.btc_daily_job as btc_daily_job
 from source.interactor.main import get_status
 
 
@@ -12,7 +13,8 @@ def startup():
     print("Starting up...")
     get_status()
     debug()
-    start_jobs()
+    btc_hourly_job.start_jobs()
+    btc_daily_job.start_jobs()
     loop()
 
 def loop():
