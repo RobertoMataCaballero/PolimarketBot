@@ -5,6 +5,7 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
+    environment: Tests
     strategy:
       matrix:
         python-version: ["3.12"]
@@ -22,7 +23,9 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
-        pip install pytest # Add pytest for testing
 
     - name: Run tests
+      env: # Pass secrets as environment variables
+        PolyAddress: ${{ secrets.PolyAddress }}
+        PolyKey: ${{ secrets.PolyKey }}
       run: pytest
