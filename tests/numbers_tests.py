@@ -1,6 +1,6 @@
 import unittest
 
-def test_launch_tests():
+def launch_tests():
     print("Numbers tests...")
     test_number_between_range(50.0, 50, 55)
     test_number_between_50_55(53)
