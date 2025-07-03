@@ -142,12 +142,12 @@ def check_50_abandoned():
     global is_going_to_flip
     winning_price = get_winning_price()
 
-    if abandoned_50 and 50 > winning_price > 55:
+    if abandoned_50 and (50 > winning_price > 55):
         is_going_to_flip = True
         print("Possible flip")
         return
 
-    if get_winning_price() > 60:
+    if winning_price > 60:
         abandoned_50 = True
         return
 

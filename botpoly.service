@@ -12,6 +12,8 @@ EnvironmentFile=/home/botpoly/botpoly.conf
 StandardOutput=journal+console
 StandardError=journal+console
 SyslogIdentifier=botpoly
+Restart=always
+RestartSec=5s
 
 [Install]
 WantedBy=multi-user.target
