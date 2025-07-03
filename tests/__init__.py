@@ -1,10 +1,10 @@
-from tests import btc_hourly, numbers_tests
+from tests import btc_hourly_test, numbers_test
 
 
 def launch_tests():
     print("Launching tests...")
-    btc_hourly.launch_tests()
-    numbers_tests.launch_tests()
+    btc_hourly_test.launch_tests()
+    numbers_test.launch_tests()
 
 
 if __name__ == '__main__':

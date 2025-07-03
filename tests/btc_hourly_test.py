@@ -1,9 +1,5 @@
 import source.interactor.btc.btc_hourly as btc_hourly
 
-def launch_tests():
-    print("BTC hourly tests...")
-    test_abandoned_50()
-
 
 def test_abandoned_50():
     assert btc_hourly.abandoned_50 == False
