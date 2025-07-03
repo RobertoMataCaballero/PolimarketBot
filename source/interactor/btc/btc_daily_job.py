@@ -21,4 +21,4 @@ def schedule_jobs():
     print("Specific time (12 PM ET):", hour_init)
 
     schedule.every(1).day.at(f"{hour_init}:01").do(get_current_event_id)
-    schedule.every(1).minute.at("7:30").do(buy_job)
+    schedule.every(1).day.at("07:30").do(buy_job)
