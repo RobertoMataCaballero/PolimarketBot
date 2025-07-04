@@ -238,6 +238,7 @@ def is_worth_end() -> bool:
 
 
 def should_buy_end() -> bool:
+    return False
     if not already_bought_flip and is_going_to_flip and is_worth_end():
         return True
     return False
