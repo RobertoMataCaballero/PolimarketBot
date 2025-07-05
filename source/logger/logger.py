@@ -3,6 +3,7 @@
 import logging
 import os
 import sys
+import time
 
 from source.config.debug import is_debug_active
 
@@ -42,13 +43,32 @@ def create_logs_dir() -> str:
 
 def setup_logger():
     logger.setLevel(logging.DEBUG)
-    formatter = logging.Formatter(fmt="{asctime} - {levelname} - {filename}:{lineno} ({funcName}) - {message}",
-                                  datefmt="%Y-%m-%d %H:%M:%S",
-                                  style="{")
 
-    create_console_debug_handler(formatter)
-    create_console_error_handler(formatter)
-    create_file_handler(formatter)
+    # Unix system already includes timestamps in the output
+    console_format = "{levelname} - {filename}:{lineno} ({funcName}) - {message}"
+    file_format = "{asctime} - {levelname} - {filename}:{lineno} ({funcName}) - {message}"
+
+    if is_debug_active:
+        console_format = file_format
+
+    console_formatter = logging.Formatter(
+        fmt=console_format,
+        datefmt="%Y-%m-%d %H:%M:%S",
+        style="{"
+    )
+
+    file_formatter = logging.Formatter(
+        fmt=file_format,
+        datefmt="%Y-%m-%d %H:%M:%S.%f",
+        style="{"
+    )
+
+    if is_debug_active:
+        console_formatter = file_formatter
+
+    create_console_debug_handler(console_formatter)
+    create_console_error_handler(console_formatter)
+    create_file_handler(file_formatter)
 
 
 def create_console_debug_handler(formatter: logging.Formatter):
