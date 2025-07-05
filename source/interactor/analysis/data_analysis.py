@@ -1,4 +1,5 @@
 from source.interactor.analysis.historic_event import get_historic_event
+from source.logger.logger import logger
 from source.polymarket.series import get_serie_events
 
 
@@ -23,4 +24,4 @@ def get_historic_serie(slug: str):
 def debug():
     slug = "asdfgdgssd"
     result = get_historic_serie(slug)
-    print(result)
+    logger.debug(f"Result: {result}")

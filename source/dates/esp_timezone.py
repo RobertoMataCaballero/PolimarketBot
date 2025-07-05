@@ -1,6 +1,7 @@
 from datetime import datetime
 import pytz
 from source.dates.et_timezone import get_et_datetime
+from source.logger.logger import logger
 
 # Spain (ESP)
 esp_timezone = pytz.timezone('Europe/Madrid')
@@ -13,6 +14,6 @@ def get_esp_datetime(date: datetime) -> datetime:
 
 
 def debug():
-    print("Today      ", datetime.now())
-    print("Today ESP  ", get_esp_datetime(datetime.now()))
-    print("Today ET   ", get_et_datetime(datetime.now()))
+    logger.debug(f"Today: {datetime.now()}")
+    logger.debug(f"Today ESP: {get_esp_datetime(datetime.now())}")
+    logger.debug(f"Today ET: {get_et_datetime(datetime.now())}")

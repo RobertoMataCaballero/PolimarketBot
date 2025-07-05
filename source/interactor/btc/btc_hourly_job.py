@@ -1,13 +1,14 @@
 import schedule
 
 from source.interactor.btc.btc_hourly import get_current_event_id, buy_job, print_prices
+from source.logger.logger import logger
 
 
 def start_jobs():
-    print("Starting jobs")
+    logger.debug("Starting jobs")
     manual_jobs()
     schedule_jobs()
-    print("Jobs started")
+    logger.debug("Jobs started")
 
 def manual_jobs():
     get_current_event_id()

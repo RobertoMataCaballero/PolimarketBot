@@ -1,6 +1,7 @@
 from datetime import datetime, date, timedelta
 from typing import NamedTuple
 from source.dates.et_timezone import et_timezone
+from source.logger.logger import logger
 
 
 class EventTimes(NamedTuple):
@@ -35,7 +36,7 @@ def get_event_times_daily(event_date: date) -> EventTimes:
 def debug():
     event_date = date(2023, 1, 1)
     day_before, same_day = get_event_times_daily(event_date)
-    print("Event date:", event_date)
-    print("Day before:", day_before)
-    print("Same day:", same_day)
+    logger.debug(f"Event date: {event_date}")
+    logger.debug(f"Day before: {day_before}")
+    logger.debug(f"Same day: {same_day}")
 

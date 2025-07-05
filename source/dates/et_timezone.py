@@ -2,6 +2,8 @@ import calendar
 from datetime import datetime, timedelta
 import pytz
 
+from source.logger.logger import logger
+
 # Eastern Time (ET)
 et_timezone = pytz.timezone('US/Eastern')
 
@@ -41,9 +43,9 @@ def get_et_monthname_for_dailies() -> str:
     return calendar.month_name[date.month]
 
 def debug():
-    print("Today      ", datetime.now())
-    print("Today ET   ", get_et_datetime_now())
-    print("Tomorrow ET", get_et_date_tomorrow())
-    print(f"ET past 12:00?: {'Yes' if is_past_noon_et() else 'No'}")
+    logger.debug(f"Today: {datetime.now()}")
+    logger.debug(f"Today ET: {get_et_datetime_now()}")
+    logger.debug(f"Tomorrow ET: {get_et_date_tomorrow()}")
+    logger.debug(f"ET past 12:00?: {'Yes' if is_past_noon_et() else 'No'}")
     bet_date = get_et_date_for_dailies()
-    print(f"So for bets we use {bet_date}, day {bet_date.day}, month {calendar.month_name[bet_date.month]} ({bet_date.month}), year {bet_date.year}")
+    logger.debug(f"So for bets we use {bet_date}, day {bet_date.day}, month {calendar.month_name[bet_date.month]} ({bet_date.month}), year {bet_date.year}")

@@ -1,6 +1,7 @@
 import requests
 
-from source.config.debug import isDebugActive
+from source.config.debug import is_debug_active
+from source.logger.logger import logger
 
 slug_russia_ukraine_ceasefire = "russia-x-ukraine-ceasefire"
 slug_btc_updown_hourly = "btc-up-or-down-hourly"
@@ -10,7 +11,7 @@ def get_serie(slug: str):
     url = "https://gamma-api.polymarket.com/series"
     querystring = {"slug": slug}
 
-    response = requests.request("GET", url, params=querystring, verify=isDebugActive != True)
+    response = requests.request("GET", url, params=querystring, verify=is_debug_active != True)
     json = response.json()[0]
     return json
 
@@ -22,4 +23,4 @@ def get_serie_events(slug: str):
 def debug():
     #serie = get_serie(slug_russia_ukraine_ceasefire)
     serie = get_serie_events(slug_russia_ukraine_ceasefire)
-    print(serie)
+    logger.debug(f"Serie: {serie}")

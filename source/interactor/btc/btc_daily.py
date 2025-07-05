@@ -4,6 +4,7 @@ import time
 from py_clob_client.clob_types import OrderType, OrderArgs
 
 from source.dates.et_timezone import get_et_datetime_now
+from source.logger.logger import logger
 from source.polymarket.client import client
 from source.polymarket.events import get_event
 from source.polymarket.series import slug_btc_updown_hourly, get_serie_events, slug_btc_updown_daily
@@ -94,7 +95,7 @@ def set_current_event(event) -> int:
     token_down = tokens[1]["token_id"]
     time.sleep(1)  # Pauses execution for 1 second
     get_prices()
-    print("Current event id", current_event_id, "title", title, "tokens", token_up, token_down)
+    logger.debug(f"Current event id {current_event_id} title {title} tokens {token_up} {token_down}")
 
     return current_event_id
 
@@ -144,7 +145,7 @@ def check_50_abandoned():
 
     if abandoned_50 and (50 < winning_price < 55):
         is_going_to_flip = True
-        #print("Possible flip")
+        #logger.debug("Possible flip")
         return
 
     if winning_price > 60:
@@ -167,8 +168,8 @@ def buy_job():
 
 def print_prices():
     get_prices()
-    print(f"Price up: {price_up} - Price down: {price_down}")
-    print(f"Token up: {token_up} - Token down: {token_down}")
+    logger.debug(f"Price up: {price_up} - Price down: {price_down}")
+    logger.debug(f"Token up: {token_up} - Token down: {token_down}")
 
 
 # Start
@@ -199,7 +200,7 @@ def buy_start() -> bool:
     price = get_winning_price()
     global already_bought_linear
     already_bought_linear = True
-    print(f"Bought winning at {price} at {get_et_datetime_now().minute}, token {token}")
+    logger.debug(f"Bought winning at {price} at {get_et_datetime_now().minute}, token {token}")
     buy_price = price / 100
     size = round((buy_quantity_linear * 100) / price, 0) + 1
     order_args = OrderArgs(
@@ -213,9 +214,9 @@ def buy_start() -> bool:
     try:
         ## Fill and Kill (FAK) Order
         resp = client.post_order(signed_order, OrderType.FAK)
-        print(resp)
+        logger.debug(resp)
     except Exception as e:
-        print(f"Error posting order: {e}")
+        logger.error(f"Error posting order: {e}")
         already_bought_linear = False
         return False
     return True
@@ -250,7 +251,7 @@ def buy_end() -> bool:
     price = get_losing_price()
     global already_bought_flip
     already_bought_flip = True
-    print(f"Bought losing at {price} at {get_et_datetime_now().minute}, token {token}")
+    logger.debug(f"Bought losing at {price} at {get_et_datetime_now().minute}, token {token}")
 
     buy_price = price / 100
     size = round((buy_quantity_flip * 100) / price, 0) + 1
@@ -266,9 +267,9 @@ def buy_end() -> bool:
     try:
         ## Fill and Kill (FAK) Order
         resp = client.post_order(signed_order, OrderType.FAK)
-        print(resp)
+        logger.debug(resp)
     except Exception as e:
-        print(f"Error posting order: {e}")
+        logger.error(f"Error posting order: {e}")
         already_bought_flip = False
         return False
     return True
@@ -276,4 +277,4 @@ def buy_end() -> bool:
 
 def debug():
     get_current_event_id()
-    print("Current event id", current_event_id)
+    logger.debug(f"Current event id {current_event_id}")

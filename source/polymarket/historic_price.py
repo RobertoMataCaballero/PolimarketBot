@@ -1,5 +1,6 @@
 import requests
-from source.config.debug import isDebugActive
+from source.config.debug import is_debug_active
+from source.logger.logger import logger
 
 def get_historic_prices(token_id: str, start: str, end: str, interval: str="6h"):
     url = "https://clob.polymarket.com/prices-history"
@@ -9,7 +10,7 @@ def get_historic_prices(token_id: str, start: str, end: str, interval: str="6h")
                    "market":token_id}
                    #"interval":interval}
 
-    response = requests.request("GET", url, params=querystring, verify=isDebugActive != True)
+    response = requests.request("GET", url, params=querystring, verify=is_debug_active != True)
     json = response.json()
     history = json["history"]
 
@@ -20,4 +21,4 @@ def debug():
     start = "1750010400"  # unix timestamp
     end =   "1750014000"  # unix timestamp
     historic = get_historic_prices(token_id, start, end)
-    print(historic)
+    logger.debug(historic)

@@ -1,3 +1,4 @@
+from source.logger.logger import logger
 from source.polymarket.polykey import polymarket_key, polymarket_address
 from py_clob_client.constants import POLYGON
 from py_clob_client.client import ClobClient
@@ -19,7 +20,7 @@ client = ClobClient(host, key=key, chain_id=chain_id, signature_type=1, funder=P
 
 ### Initialization of a client that trades directly from an EOA.
 #client = ClobClient(host, key=key, chain_id=chain_id)
-print("Initializing client")
+logger.debug("Initializing client")
 creds = client.create_or_derive_api_creds()
 client.set_api_creds(creds)
 
@@ -37,5 +38,5 @@ signed_order = client.create_order(order_args)
 
 ## GTC(Good-Till-Cancelled) Order
 resp = client.post_order(signed_order, OrderType.GTC)
-print(resp)
+logger.info(resp)
 """

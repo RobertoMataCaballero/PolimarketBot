@@ -1,13 +1,14 @@
 import os
+from source.logger.logger import logger
 
 env_key = os.getenv("PolyKey")
 if env_key is None:
-    print("⚠️ Warning: Undefined key")
+    logger.critical("⚠️ Missing configuration: Undefined key")
     env_key = "Undefined key"
 
 env_address = os.getenv("PolyAddress")
 if env_address is None:
-    print("⚠️ Warning: Undefined address")
+    logger.critical("⚠️ Missing configuration: Undefined address")
     env_address = "Undefined address"
 
 polymarket_key: str = env_key
