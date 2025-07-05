@@ -19,7 +19,7 @@ def get_balance():
 
 def get_status():
     status = client.get_ok()
-    logger.info("Polymarket status: %s", status)
+    logger.info(f"Polymarket status: {status}")
     return status
 
 def debug():
