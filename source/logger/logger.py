@@ -46,15 +46,17 @@ def setup_logger():
                                   datefmt="%Y-%m-%d %H:%M:%S",
                                   style="{")
 
-    if is_debug_active:
-        create_console_debug_handler(formatter)
+    create_console_debug_handler(formatter)
     create_console_error_handler(formatter)
     create_file_handler(formatter)
 
 
 def create_console_debug_handler(formatter: logging.Formatter):
     console_handler = logging.StreamHandler(sys.stdout)
-    console_handler.setLevel(logging.DEBUG)
+    if is_debug_active:
+        console_handler.setLevel(logging.DEBUG)
+    else:
+        console_handler.setLevel(logging.INFO)
     console_handler.setFormatter(formatter)
     console_handler.addFilter(show_only_debug)
     logger.addHandler(console_handler)
