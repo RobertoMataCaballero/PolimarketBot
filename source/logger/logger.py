@@ -45,7 +45,7 @@ def setup_logger():
     logger.setLevel(logging.DEBUG)
 
     # Unix system already includes timestamps in the output
-    console_format = "%(levelname)s - %(filename)s:%(lineno)d (%(funcName)s) - %(message)s"
+    console_format = "%(levelname)s - %(filename)s (%(funcName)s) - %(message)s"
     file_format = "%(asctime)s - %(levelname)s - %(filename)s:%(lineno)d (%(funcName)s) - %(message)s"
 
     if is_debug_active:
