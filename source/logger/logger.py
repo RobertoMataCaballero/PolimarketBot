@@ -42,7 +42,7 @@ def create_logs_dir() -> str:
 
 def setup_logger():
     logger.setLevel(logging.DEBUG)
-    formatter = logging.Formatter(fmt="{asctime} - {levelname} - {message}",
+    formatter = logging.Formatter(fmt="{asctime} - {levelname} - {filename}:{lineno} ({funcName}) - {message}",
                                   datefmt="%Y-%m-%d %H:%M:%S",
                                   style="{")
 
