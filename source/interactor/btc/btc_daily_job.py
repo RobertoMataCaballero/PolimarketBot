@@ -20,6 +20,8 @@ def schedule_jobs():
     specific_et_time = get_esp_datetime(specific_et_time)
     hour_init = specific_et_time.strftime("%H")
     logger.debug(f"Specific time (12 PM ET): {hour_init}")
+    time_init = f"{hour_init}:01"
+    time_buy = "07:30"
 
-    schedule.every(1).day.at(f"{hour_init}:01").do(get_current_event_id)
-    schedule.every(1).day.at("07:30").do(buy_job)
+    schedule.every(1).day.at(time_init).do(get_current_event_id)
+    schedule.every(1).day.at(time_buy).do(buy_job)

@@ -3,7 +3,7 @@ import time
 
 from py_clob_client.clob_types import OrderType, OrderArgs
 
-from source.dates.et_timezone import get_et_datetime_now
+from source.dates.et_timezone import get_et_datetime_now, get_et_date_for_dailies
 from source.logger.logger import logger
 from source.polymarket.client import client
 from source.polymarket.events import get_event
@@ -49,7 +49,7 @@ def reset():
 def get_current_event_id() -> int:
     global current_event_id
     serie = get_serie_events(slug_btc_updown_daily)
-    datetime = get_et_datetime_now()
+    datetime = get_et_date_for_dailies()
 
     day = datetime.day
     month = calendar.month_name[datetime.month]
@@ -154,10 +154,6 @@ def check_50_abandoned():
 
 def buy_job():
     if current_event_id == 0:
-        return
-    datetime = get_et_datetime_now()
-    minute = datetime.minute
-    if minute >= 59 or minute <= 2:
         return
     get_prices()
     if should_buy_start():
