@@ -1,10 +1,13 @@
 from datetime import datetime
+
 import pytz
+
 from source.dates.et_timezone import get_et_datetime
 from source.logger.logger import logger
 
 # Spain (ESP)
 esp_timezone = pytz.timezone('Europe/Madrid')
+
 
 def get_esp_datetime(date: datetime) -> datetime:
     if date.tzinfo is not None: # Convert from the current timezone to Spain Time

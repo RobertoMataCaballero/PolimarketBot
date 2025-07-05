@@ -2,13 +2,13 @@ import calendar
 import time
 
 from py_clob_client.clob_types import OrderType, OrderArgs
+from py_clob_client.order_builder.constants import BUY, SELL
 
 from source.dates.et_timezone import get_et_datetime_now
 from source.logger.logger import logger
 from source.polymarket.client import client
 from source.polymarket.events import get_event
 from source.polymarket.series import slug_btc_updown_hourly, get_serie_events
-from py_clob_client.order_builder.constants import BUY, SELL
 
 current_event_id = 0
 token_up = ""
@@ -138,6 +138,7 @@ def get_losing_price() -> float:
         return price_down
     return price_up
 
+
 def check_50_abandoned():
     global abandoned_50
     global is_going_to_flip
@@ -151,6 +152,7 @@ def check_50_abandoned():
     if winning_price > 60:
         abandoned_50 = True
         return
+
 
 def buy_job():
     if current_event_id == 0:
@@ -261,7 +263,6 @@ def buy_end() -> bool:
         token_id=token,  # Token ID you want to purchase goes here.
     )
     signed_order = client.create_order(order_args)
-
 
     try:
         ## Fill and Kill (FAK) Order

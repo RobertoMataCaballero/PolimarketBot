@@ -3,10 +3,8 @@
 import logging
 import os
 import sys
-import time
 
 from source.config.debug import is_debug_active
-
 
 LOGGER_NAME = "PolyLogger"
 logger = logging.getLogger(LOGGER_NAME)

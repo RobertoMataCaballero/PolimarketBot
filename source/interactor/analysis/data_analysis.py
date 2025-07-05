@@ -11,7 +11,7 @@ def get_historic_serie(slug: str):
         event_id = event["id"]
         event_name = event["title"]
         is_event_closed = event["closed"]
-        #if counter > 5:
+        # if counter > 5:
         #    break
         if not is_event_closed:
             continue
@@ -20,6 +20,7 @@ def get_historic_serie(slug: str):
         counter += 1
 
     return array
+
 
 def debug():
     slug = "asdfgdgssd"

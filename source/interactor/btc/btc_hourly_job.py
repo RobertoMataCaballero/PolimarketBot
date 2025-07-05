@@ -10,10 +10,12 @@ def start_jobs():
     schedule_jobs()
     logger.debug("Jobs started")
 
+
 def manual_jobs():
     get_current_event_id()
     buy_job()
     print_prices()
+
 
 def schedule_jobs():
     schedule.every(1).hour.at(":01").do(get_current_event_id)

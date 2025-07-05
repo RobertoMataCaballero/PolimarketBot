@@ -21,6 +21,7 @@ def get_historic_event(event_id: int):
     json_historic = get_historic_prices(token, start_timestamp, end_timestamp, interval="1d")
     return json_historic
 
+
 def debug():
     event_id = 21294
     historic = get_historic_event(event_id)

@@ -1,11 +1,13 @@
 import calendar
 from datetime import datetime, timedelta
+
 import pytz
 
 from source.logger.logger import logger
 
 # Eastern Time (ET)
 et_timezone = pytz.timezone('US/Eastern')
+
 
 def get_et_datetime(date: datetime) -> datetime:
     if date.tzinfo is not None: # Convert from the current timezone to Eastern Time
@@ -18,14 +20,17 @@ def get_et_datetime_now() -> datetime:
     datetime_et = datetime.now(et_timezone)
     return datetime_et
 
+
 def get_et_date_tomorrow() -> datetime.date:
     datetime_et = datetime.now(et_timezone)
     tomorrow_et = datetime_et + timedelta(days=1)
     return tomorrow_et.date()
 
+
 def is_past_noon_et() -> bool:
     datetime_et = get_et_datetime_now()
     return datetime_et.hour >= 12
+
 
 def get_et_date_for_dailies() -> datetime.date:
     datetime_et = get_et_datetime_now()
@@ -34,13 +39,16 @@ def get_et_date_for_dailies() -> datetime.date:
     else:
         return datetime_et.date()
 
+
 def get_et_day_for_dailies() -> int:
     date = get_et_date_for_dailies()
     return date.day
 
+
 def get_et_monthname_for_dailies() -> str:
     date = get_et_date_for_dailies()
     return calendar.month_name[date.month]
+
 
 def debug():
     logger.debug(f"Today: {datetime.now()}")

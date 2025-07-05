@@ -1,5 +1,6 @@
 from datetime import datetime, date, timedelta
 from typing import NamedTuple
+
 from source.dates.et_timezone import et_timezone
 from source.logger.logger import logger
 
@@ -39,4 +40,3 @@ def debug():
     logger.debug(f"Event date: {event_date}")
     logger.debug(f"Day before: {day_before}")
     logger.debug(f"Same day: {same_day}")
-
