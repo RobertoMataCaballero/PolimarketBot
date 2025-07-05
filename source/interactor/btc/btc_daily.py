@@ -144,9 +144,10 @@ def check_50_abandoned():
     global is_going_to_flip
     winning_price = get_winning_price()
 
-    if abandoned_50 and (50 < winning_price < 55):
+    if abandoned_50 and (50 < winning_price < 55) and not is_going_to_flip:
         is_going_to_flip = True
-        # logger.debug("Possible flip")
+        logger.debug(f"Possible flip at price {winning_price}")
+        print_prices(refresh_prices=False)
         return
 
     if winning_price > 60:
@@ -164,8 +165,9 @@ def buy_job():
         buy_end()
 
 
-def print_prices():
-    get_prices()
+def print_prices(refresh_prices: bool = True):
+    if refresh_prices:
+        get_prices()
     logger.debug(f"Price up: {price_up} - Price down: {price_down}")
     logger.debug(f"Token up: {token_up} - Token down: {token_down}")
 
