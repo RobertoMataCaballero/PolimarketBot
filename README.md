@@ -1,8 +1,9 @@
 # Polymarket-bot
-Polymarket bot
+Polymarket bot for making automatic bets.
 
 # Requirements
 - Python 3.12
+- A [Polymarket account](https://polymarket.com/settings)
 
 # Setup
 1. You should add two environment variables
