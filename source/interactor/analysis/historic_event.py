@@ -4,12 +4,12 @@ from source.dates.et_timezone import get_et_datetime
 from source.dates.iso_dates import get_datetime_from_iso
 from source.interactor.analysis.event_times import get_event_times_daily
 from source.logger.logger import logger
-from source.polymarket.events import get_event
+from source.polymarket.events import get_event_json
 from source.polymarket.historic_price import get_historic_prices
 
 
 def get_historic_event(event_id: int):
-    event = get_event(event_id)
+    event = get_event_json(event_id)
     date_str = event["endDate"]
     date = get_datetime_from_iso(date_str)
     date_et = get_et_datetime(date)

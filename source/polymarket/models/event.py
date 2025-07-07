@@ -5,19 +5,22 @@ class Event:
     def __init__(self,
                  event_id: str,
                  serie_id: str,
-                 title: str,
+                 name: str,
                  slug: str,
                  closed: str,
-                 markets: [Market] = ()):
+                 markets: list[Market] = ()):
         self.event_id = event_id
         self.serie_id = serie_id
-        self.title = title
+        self.name = name
         self.slug = slug
-        self.closed = closed.lower() == "true"
+        if isinstance(closed, bool):
+            self.closed: bool = closed
+        else:
+            self.closed: bool = closed.lower() == "true"
         self.markets = markets
 
     def __eq__(self, other):
         return self.event_id == other.event_id
 
     def __str__(self):
-        return f"Event: {self.title} ({self.event_id})"
+        return f"{self.name} ({self.event_id})"

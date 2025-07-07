@@ -7,7 +7,7 @@ from py_clob_client.order_builder.constants import BUY, SELL
 from source.dates.et_timezone import get_et_datetime_now, get_et_date_for_dailies
 from source.logger.logger import logger
 from source.polymarket.client import client
-from source.polymarket.events import get_event
+from source.polymarket.events import get_event_json
 from source.polymarket.series import get_serie_events, slug_btc_updown_daily
 
 # 7:30 am
@@ -84,7 +84,7 @@ def set_current_event(event) -> int:
         return current_event_id
     reset()
     current_event_id = event_id
-    event_from_endpoint = get_event(event_id)
+    event_from_endpoint = get_event_json(event_id)
     if not event_from_endpoint:
         reset()
         return current_event_id

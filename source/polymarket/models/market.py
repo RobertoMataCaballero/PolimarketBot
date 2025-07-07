@@ -7,19 +7,29 @@ class Market:
                  event_id: str,
                  slug: str,
                  name: str,
+                 mini_name: str,
                  condition_id: str,
                  closed: str,
-                 tokens: [Token] = ()):
+                 tokens: list[Token] = ()):
         self.market_id = market_id
         self.event_id = event_id
         self.slug = slug
         self.name = name
+        if mini_name is None:
+            self.mini_name = ""
+        else:
+            self.mini_name = mini_name
         self.condition_id = condition_id
-        self.closed = closed.lower() == "true"
+        if isinstance(closed, bool):
+            self.closed: bool = closed
+        else:
+            self.closed: bool = closed.lower() == "true"
         self.tokens = tokens
 
     def __eq__(self, other):
         return self.condition_id == other.condition_id
 
     def __str__(self):
-        return f"Market {self.name} - {self.closed} - {self.condition_id}"
+        id_to_print = "" if self.market_id == "" else f"({self.market_id}) "
+        name_to_print = self.name if self.mini_name == "" else self.mini_name
+        return f"{name_to_print} {id_to_print}- {self.closed} - {self.condition_id}"

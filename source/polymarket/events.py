@@ -2,11 +2,16 @@ import requests
 
 from source.config.debug import is_debug_active
 from source.logger.logger import logger
+from source.polymarket.client import client
+from source.polymarket.markets import get_market
+from source.polymarket.models.event import Event
+from source.polymarket.models.market import Market
 
 id_bitcoin_up_or_down_on_june_13 = 26692
+id_bitcoin_price_on_july_9 = 30441
 
 
-def get_event(event_id: int):
+def get_event_json(event_id: int):
     url = "https://gamma-api.polymarket.com/events"
     querystring = {"id": event_id}
 
@@ -15,6 +20,43 @@ def get_event(event_id: int):
     return json[0] if json else None
 
 
+def get_event(event_id: int) -> Event | None:
+    json = get_event_json(event_id)
+    if not json:
+        return None
+
+    markets_json = json["markets"]
+    series_json = json.get("series")
+    serie_id = ""
+    if series_json:
+        serie_id = series_json[0].get("id")
+
+    markets: list[Market] = []
+    for market_json_event in markets_json:
+        condition_id = market_json_event["conditionId"]
+        market_id = market_json_event["id"]
+        mini_name = market_json_event.get("groupItemTitle")
+        market = get_market(condition_id=condition_id,
+                            market_id=market_id,
+                            event_id=event_id,
+                            mini_name=mini_name)
+        markets.append(market)
+
+    markets.sort(key=lambda market: market.market_id)
+
+    event = Event(event_id=f"{event_id}",
+                  serie_id=serie_id,
+                  name=json["title"],
+                  slug=json["slug"],
+                  closed=json["closed"],
+                  markets=markets)
+
+    return event
+
+
 def debug():
     event = get_event(id_bitcoin_up_or_down_on_june_13)
     logger.debug(f"Event: {event}")
+
+
+# debug()
