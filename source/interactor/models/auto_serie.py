@@ -1,6 +1,7 @@
 from source.interactor.models.auto_event import AutoEvent
 from source.logger.logger import logger
 from source.polymarket.models.serie import Serie
+from source.polymarket.series import get_serie
 
 
 class AutoSerie:
@@ -25,4 +26,8 @@ class AutoSerie:
             logger.info(f"Serie {self.serie} closed")
 
     def update(self):
-        pass
+        serie = get_serie(self.serie.slug)
+        if not serie:
+            return
+        self.serie = serie
+        self.events = [AutoEvent(event) for event in serie.events if not event.closed]

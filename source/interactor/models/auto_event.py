@@ -1,5 +1,6 @@
 from source.interactor.models.auto_market import AutoMarket
 from source.logger.logger import logger
+from source.polymarket.events import get_event
 from source.polymarket.models.event import Event
 
 
@@ -23,3 +24,10 @@ class AutoEvent:
         if all_closed:
             self.event.closed = True
             logger.info(f"Event {self.event} closed")
+
+    def update(self):
+        event = get_event(self.event.event_id)
+        if not event:
+            return
+        self.event = event
+        self.markets = [AutoMarket(market) for market in event.markets if not market.closed]
