@@ -1,2 +1,4 @@
-Percent100 = 1.0
-Percent0 = 0.0
+PERCENT_100: float = 1.0
+PERCENT_0: float = 0.0
+WINNER_PRICE: float = 1.0
+LOSER_PRICE: float = 0.0

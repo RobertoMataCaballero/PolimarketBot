@@ -1,0 +1,25 @@
+from source.interactor.models.auto_market import AutoMarket
+from source.logger.logger import logger
+from source.polymarket.models.event import Event
+
+
+class AutoEvent:
+    def __init__(self,
+                 event: Event):
+        self.event = event
+        self.markets = [AutoMarket(market) for market in event.markets if not market.closed]
+
+    def __eq__(self, other):
+        return self.event == other.event
+
+    def __str__(self):
+        return f"{self.event}"
+
+    def update_prices(self):
+        for auto_market in self.markets:
+            if not auto_market.market.closed:
+                auto_market.update_prices()
+        all_closed = all([auto_market.market.closed for auto_market in self.markets])
+        if all_closed:
+            self.event.closed = True
+            logger.info(f"Event {self.event} closed")
