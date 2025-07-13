@@ -50,6 +50,13 @@ def get_et_monthname_for_dailies() -> str:
     return calendar.month_name[date.month]
 
 
+def get_et_day_month_for_dailies() -> str:
+    day = get_et_day_for_dailies()
+    month = get_et_monthname_for_dailies()
+    formated = f"{month} {day}"
+    return formated
+
+
 def debug():
     logger.debug(f"Today: {datetime.now()}")
     logger.debug(f"Today ET: {get_et_datetime_now()}")

@@ -33,3 +33,9 @@ class Market:
         id_to_print = "" if self.market_id == "" else f"({self.market_id}) "
         name_to_print = self.name if self.mini_name == "" else self.mini_name
         return f"{name_to_print} {id_to_print}- {self.closed} - {self.condition_id}"
+
+    def get_token_with_name(self, name: str) -> Token | None:
+        for token in self.tokens:
+            if token.name.lower() == name.lower():
+                return token
+        return None

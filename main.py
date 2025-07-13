@@ -6,6 +6,7 @@ import schedule
 from source.dates.esp_timezone import debug
 import source.interactor.btc.btc_hourly_job as btc_hourly_job
 import source.interactor.btc.btc_daily_job as btc_daily_job
+import source.interactor.btc.btc_daily_price as btc_daily_price
 from source.interactor.main import get_status
 from source.logger.logger import logger
 
@@ -16,6 +17,7 @@ def startup():
     debug()
     btc_hourly_job.start_jobs()
     btc_daily_job.start_jobs()
+    btc_daily_price.start()
     loop()
 
 def loop():
