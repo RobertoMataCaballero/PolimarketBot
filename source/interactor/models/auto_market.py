@@ -1,12 +1,11 @@
 from py_clob_client.clob_types import OrderType, OrderArgs
+from py_clob_client.order_builder.constants import BUY, SELL
 
 from source.dates.et_timezone import get_et_datetime_now
 from source.logger.logger import logger
 from source.polymarket.client import client
 from source.polymarket.constants import WINNER_PRICE
 from source.polymarket.models.market import Market
-from py_clob_client.order_builder.constants import BUY, SELL
-
 from source.polymarket.models.token import Token
 
 
@@ -14,6 +13,9 @@ class AutoMarket:
     def __init__(self,
                  market: Market):
         self.market = market
+        self.shares: dict[str, int] = {}
+        for token in market.tokens:
+            self.shares[token.token_id] = 0
 
     def __eq__(self, other):
         return self.market == other.market
@@ -38,28 +40,44 @@ class AutoMarket:
 
     def print_prices(self):
         for token in self.market.tokens:
-            print(f"{token}")
+            logger.info(f"{token}")
+        for share in self.shares:
+            logger.info(f"{share}: {self.shares[share]}")
 
-    @staticmethod
+    def favourite_token(self) -> Token:
+        favourite_token = None
+        for token in self.market.tokens:
+            if favourite_token is None or token.price > favourite_token.price:
+                favourite_token = token
+        return favourite_token
+
+    def least_favourite_token(self) -> Token:
+        least_favourite_token = None
+        for token in self.market.tokens:
+            if least_favourite_token is None or token.price < least_favourite_token.price:
+                least_favourite_token = token
+        return least_favourite_token
+
     def buy_token(
+            self,
             token: Token,
-            amount: float, # Dollars to buy
+            amount: float,  # Dollars to buy
             price: float = None,
-            order_type: OrderType = OrderType.FAK # Fill and Kill (FAK) Order
+            order_type: OrderType = OrderType.FAK  # Fill and Kill (FAK) Order
     ) -> bool:
         if price is None:
             price = token.price
         side = BUY
-        size = int(round(amount / price, 0) + 1)
-        return AutoMarket.trade_token(token, side, size, price, order_type)
+        size = self.dollars_to_shares(amount, token)
+        return self.trade_token(token, side, size, price, order_type)
 
-    @staticmethod
     def trade_token(
+            self,
             token: Token,
-            side: str, # BUY or SELL
-            size: int, # Shares to buy or sell
+            side: str,  # BUY or SELL
+            size: int,  # Shares to buy or sell
             price: float = None,
-            order_type: OrderType = OrderType.FAK # Fill and Kill (FAK) Order
+            order_type: OrderType = OrderType.FAK  # Fill and Kill (FAK) Order
     ) -> bool:
         if price is None:
             price = token.price
@@ -75,8 +93,58 @@ class AutoMarket:
             resp = client.post_order(order=signed_order, orderType=order_type)
             logger.debug(f"{side} {size} at {price} at ET {get_et_datetime_now()}, token {token}")
             logger.debug(resp)
+            if side == SELL:
+                self.shares[token.token_id] -= size
+            else:
+                self.shares[token.token_id] += size
         except Exception as e:
             logger.error(f"Tried {side} {size} at {price} at ET {get_et_datetime_now()}, token {token}")
             logger.error(f"Error posting order: {e}")
             return False
         return True
+
+    def job(self):
+        self.update_prices()
+        if self.market.closed:
+            return
+
+        self.autosell()
+        self.autobuy()
+
+    def autosell(self):
+        for token in self.market.tokens:
+            sell = self.should_sell(token)
+            if sell:
+                shares = self.shares[token.token_id]
+                self.trade_token(token, SELL, shares, token.price)
+
+    def should_sell(self, token: Token) -> bool:
+        shares = self.shares[token.token_id]
+        if shares == 0:
+            return False
+        if token.winner:
+            return True
+        if self.market.closed:
+            return True
+        return False
+
+    def autobuy(self):
+        for token in self.market.tokens:
+            buy = self.should_buy(token)
+            if buy:
+                shares = self.shares_to_buy(token)
+                self.trade_token(token, BUY, shares, token.price)
+
+    def should_buy(self, token: Token) -> bool:
+        if token.winner:
+            return False
+        if self.market.closed:
+            return False
+        return False
+
+    def shares_to_buy(self, token: Token) -> int:
+        return 5
+
+    @staticmethod
+    def dollars_to_shares(dollars: float, token: Token) -> int:
+        return int(round(dollars / token.price, 0) + 1)

@@ -2,7 +2,6 @@ import requests
 
 from source.config.debug import is_debug_active
 from source.logger.logger import logger
-from source.polymarket.client import client
 from source.polymarket.markets import get_market
 from source.polymarket.models.event import Event
 from source.polymarket.models.market import Market

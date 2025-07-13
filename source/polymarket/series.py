@@ -26,6 +26,18 @@ def get_serie_events(slug: str):
     return events
 
 
+def get_serie_event(slug: str, title: str) -> Event | None:
+    events = get_serie_events(slug)
+    for event in events:
+        is_event_closed = event["closed"]
+        if is_event_closed:
+            continue
+        if title in event["title"]:
+            domain = get_event(event_id=event.get("id"))
+            return domain
+    return None
+
+
 def get_serie(slug: str) -> Serie | None:
     series = get_serie_json(slug)
     if not series:
@@ -56,7 +68,7 @@ def get_serie(slug: str) -> Serie | None:
 
 def debug():
     serie = get_serie(slug_russia_ukraine_ceasefire)
-    #serie = get_serie_events(slug_russia_ukraine_ceasefire)
+    # serie = get_serie_events(slug_russia_ukraine_ceasefire)
     logger.debug(f"Serie: {serie}")
 
 

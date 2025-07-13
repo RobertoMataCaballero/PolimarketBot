@@ -30,4 +30,8 @@ class AutoEvent:
         if not event:
             return
         self.event = event
-        self.markets = [AutoMarket(market) for market in event.markets if not market.closed]
+        new_children = [
+            AutoMarket(market) for market in event.markets if
+            not market.closed and market.market_id not in {am.market.market_id for am in self.markets}
+        ]
+        self.markets.extend(new_children)

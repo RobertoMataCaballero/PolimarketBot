@@ -30,4 +30,8 @@ class AutoSerie:
         if not serie:
             return
         self.serie = serie
-        self.events = [AutoEvent(event) for event in serie.events if not event.closed]
+        new_children = [
+            AutoEvent(event) for event in serie.events if
+            not event.closed and event.event_id not in {ae.event.event_id for ae in self.events}
+        ]
+        self.events.extend(new_children)
