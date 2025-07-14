@@ -27,13 +27,22 @@ def get_serie_events(slug: str):
 
 
 def get_serie_event(slug: str, title: str) -> Event | None:
-    events = get_serie_events(slug)
-    for event in events:
-        is_event_closed = event["closed"]
-        if is_event_closed:
+    events_full = get_serie_events(slug)
+
+    events = []
+    for event in events_full:
+        is_event_closed = event.get("closed") is True
+        is_event_archived = event.get("archived") is True
+        if is_event_closed or is_event_archived:
             continue
-        if title in event["title"]:
-            domain = get_event(event_id=event.get("id"))
+        else:
+            events.append(event)
+
+    for event in events:
+        event_id: str | None = event.get("id")
+        event_title: str | None = event.get("title")
+        if title in event_title:
+            domain = get_event(event_id=event_id)
             return domain
     return None
 

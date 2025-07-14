@@ -32,7 +32,7 @@ class BTCDailyPriceJob(AutoJob):
             logger.error("Event not found")
             return
         hour = get_local_et_12pm_hour_string()
-        time_init = f"{hour}:01"
+        time_init = f"{hour}:04"
 
         schedule.every(1).day.at(time_init).do(self.get_current_event)
         schedule.every(1).day.at(time_init).do(self.buy)
@@ -41,6 +41,7 @@ class BTCDailyPriceJob(AutoJob):
         if not self.event:
             logger.error("Event not found")
             return
+        first_market = self.event.markets[0]
         last_market = self.event.markets[-1]
         token = last_market.market.get_token_with_name(YES)
         price = last_market.get_price(token.token_id)

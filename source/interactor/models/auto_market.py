@@ -1,3 +1,5 @@
+from typing import final
+
 from py_clob_client.clob_types import OrderType, OrderArgs
 from py_clob_client.order_builder.constants import BUY, SELL
 
@@ -23,6 +25,7 @@ class AutoMarket:
     def __str__(self):
         return f"{self.market}"
 
+    @final
     def update_prices(self):
         if self.market.closed:
             return
@@ -33,17 +36,20 @@ class AutoMarket:
                 self.market.closed = True
                 logger.info(f"Market {self.market} closed")
 
+    @final
     @staticmethod
     def get_price(token_id: str, side: str = SELL) -> float:
         price: float = float(client.get_price(token_id, side=side).get("price"))
         return round(price, 3)
 
+    @final
     def print_prices(self):
         for token in self.market.tokens:
             logger.info(f"{token}")
         for share in self.shares:
             logger.info(f"{share}: {self.shares[share]}")
 
+    @final
     def favourite_token(self) -> Token:
         favourite_token = None
         for token in self.market.tokens:
@@ -51,6 +57,7 @@ class AutoMarket:
                 favourite_token = token
         return favourite_token
 
+    @final
     def least_favourite_token(self) -> Token:
         least_favourite_token = None
         for token in self.market.tokens:
@@ -58,6 +65,7 @@ class AutoMarket:
                 least_favourite_token = token
         return least_favourite_token
 
+    @final
     def buy_token(
             self,
             token: Token,
@@ -71,6 +79,7 @@ class AutoMarket:
         size = self.dollars_to_shares(amount, token)
         return self.trade_token(token, side, size, price, order_type)
 
+    @final
     def trade_token(
             self,
             token: Token,
@@ -103,6 +112,7 @@ class AutoMarket:
             return False
         return True
 
+    @final
     def job(self):
         self.update_prices()
         if self.market.closed:
@@ -111,6 +121,7 @@ class AutoMarket:
         self.autosell()
         self.autobuy()
 
+    @final
     def autosell(self):
         for token in self.market.tokens:
             sell = self.should_sell(token)
@@ -128,6 +139,7 @@ class AutoMarket:
             return True
         return False
 
+    @final
     def autobuy(self):
         for token in self.market.tokens:
             buy = self.should_buy(token)
@@ -145,6 +157,7 @@ class AutoMarket:
     def shares_to_buy(self, token: Token) -> int:
         return 5
 
+    @final
     @staticmethod
     def dollars_to_shares(dollars: float, token: Token) -> int:
         return int(round(dollars / token.price, 0) + 1)
