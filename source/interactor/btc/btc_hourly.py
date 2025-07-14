@@ -54,12 +54,14 @@ def get_current_event_id() -> int:
     day = datetime.day
     month = calendar.month_name[datetime.month]
     for event in serie:
-        is_event_closed = event["closed"]
-        if is_event_closed:
+        is_event_closed = event.get("closed") is True
+        is_event_archived = event.get("archived") is True
+        if is_event_closed or is_event_archived:
             continue
-        title: str = event["title"]
+        event_title: str | None = event.get("title")
+        event_id: str | None = event.get("id")
         expected_title = f"{month} {day}, {hour_am_pm}"
-        if expected_title in title:
+        if expected_title in event_title:
             return set_current_event(event)
     # Not found
     current_event_id = 0
@@ -77,7 +79,7 @@ def set_current_event(event) -> int:
     global is_going_to_flip
     global abandoned_50
 
-    event_id: int = event["id"]
+    event_id: str | None = event.get("id")
     title: str = event["title"]
 
     if event_id == current_event_id:
