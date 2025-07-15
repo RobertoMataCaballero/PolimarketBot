@@ -11,15 +11,22 @@ from source.logger.logger import logger
 
 def startup():
     logger.info("Starting up...")
+    time.sleep(1)
     get_status()
+    time.sleep(1)
     debug()
     launch_jobs()
+    time.sleep(1)
     loop()
 
 def launch_jobs():
+    time.sleep(1) # Pauses execution for 1 second
     btc_hourly_job.start_jobs()
+    time.sleep(1)
     btc_hourly_job.start()
+    time.sleep(1)
     btc_daily_job.start()
+    time.sleep(1)
     btc_daily_price.start()
 
 def loop():
