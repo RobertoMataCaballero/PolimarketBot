@@ -13,11 +13,14 @@ def startup():
     logger.info("Starting up...")
     get_status()
     debug()
-    btc_hourly_job.start_jobs()
-    btc_daily_job.start_jobs()
-    btc_daily_price.start()
+    launch_jobs()
     loop()
 
+def launch_jobs():
+    btc_hourly_job.start_jobs()
+    btc_hourly_job.start()
+    btc_daily_job.start()
+    btc_daily_price.start()
 
 def loop():
     logger.info("Scheduler started. Press Ctrl+C to exit.")

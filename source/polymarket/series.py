@@ -79,6 +79,3 @@ def debug():
     serie = get_serie(slug_russia_ukraine_ceasefire)
     # serie = get_serie_events(slug_russia_ukraine_ceasefire)
     logger.debug(f"Serie: {serie}")
-
-
-debug()
