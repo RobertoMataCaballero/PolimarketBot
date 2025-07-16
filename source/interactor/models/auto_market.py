@@ -108,6 +108,12 @@ class AutoMarket:
                 self.shares[token.token_id] -= size
             else:
                 self.shares[token.token_id] += size
+                # Place limit order for auto sell
+                self.trade_token(token=token,
+                                 side=SELL,
+                                 size=size,
+                                 price=self.autosell_price,
+                                 order_type=OrderType.GTC)
         except Exception as e:
             logger.error(f"Tried {side} {size} at {price} at ET {get_et_datetime_now()}, token {token}")
             logger.error(f"Error posting order: {e}")
