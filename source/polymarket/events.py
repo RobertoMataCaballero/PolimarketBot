@@ -5,12 +5,13 @@ from source.logger.logger import logger
 from source.polymarket.markets import get_market
 from source.polymarket.models.event import Event
 from source.polymarket.models.market import Market
+from source.polymarket.type_alias import EventId
 
-id_bitcoin_up_or_down_on_june_13 = 26692
-id_bitcoin_price_on_july_9 = 30441
+id_bitcoin_up_or_down_on_june_13 = "26692"
+id_bitcoin_price_on_july_9 = "30441"
 
 
-def get_event_json(event_id: int):
+def get_event_json(event_id: EventId):
     url = "https://gamma-api.polymarket.com/events"
     querystring = {"id": event_id}
 
@@ -19,7 +20,7 @@ def get_event_json(event_id: int):
     return json[0] if json else None
 
 
-def get_event(event_id: int) -> Event | None:
+def get_event(event_id: EventId) -> Event | None:
     json = get_event_json(event_id)
     if not json:
         return None

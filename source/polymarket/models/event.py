@@ -1,10 +1,11 @@
 from source.polymarket.models.market import Market
+from source.polymarket.type_alias import EventId, SerieId
 
 
 class Event:
     def __init__(self,
-                 event_id: str,
-                 serie_id: str,
+                 event_id: EventId,
+                 serie_id: SerieId,
                  name: str,
                  slug: str,
                  closed: str,

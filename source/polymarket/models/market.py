@@ -1,14 +1,15 @@
 from source.polymarket.models.token import Token
+from source.polymarket.type_alias import MarketId, EventId, ConditionId
 
 
 class Market:
     def __init__(self,
-                 market_id: str,
-                 event_id: str,
+                 market_id: MarketId,
+                 event_id: EventId,
                  slug: str,
                  name: str,
                  mini_name: str,
-                 condition_id: str,
+                 condition_id: ConditionId,
                  closed: str,
                  tokens: list[Token] = ()):
         self.market_id = market_id

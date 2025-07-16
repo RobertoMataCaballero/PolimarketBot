@@ -9,12 +9,14 @@ from source.polymarket.client import client
 from source.polymarket.constants import WINNER_PRICE
 from source.polymarket.models.market import Market
 from source.polymarket.models.token import Token
+from source.polymarket.type_alias import TokenId, TokenPrice
 
 
 class AutoMarket:
     def __init__(self,
                  market: Market):
         self.market = market
+        self.autosell_price: TokenPrice = 0.95
         self.shares: dict[str, int] = {}
         for token in market.tokens:
             self.shares[token.token_id] = 0
@@ -30,7 +32,7 @@ class AutoMarket:
         if self.market.closed:
             return
         for token in self.market.tokens:
-            token.price = self.get_price(token.token_id)
+            token.price = self.get_price(token_id=token.token_id)
             if token.price == WINNER_PRICE:
                 token.winner = True
                 self.market.closed = True
@@ -38,8 +40,8 @@ class AutoMarket:
 
     @final
     @staticmethod
-    def get_price(token_id: str, side: str = SELL) -> float:
-        price: float = float(client.get_price(token_id, side=side).get("price"))
+    def get_price(token_id: TokenId, side: str = SELL) -> float:
+        price: TokenPrice = float(client.get_price(token_id, side=side).get("price"))
         return round(price, 3)
 
     @final
@@ -70,7 +72,7 @@ class AutoMarket:
             self,
             token: Token,
             amount: float,  # Dollars to buy
-            price: float = None,
+            price: TokenPrice | None = None,
             order_type: OrderType = OrderType.FAK  # Fill and Kill (FAK) Order
     ) -> bool:
         if price is None:
@@ -85,7 +87,7 @@ class AutoMarket:
             token: Token,
             side: str,  # BUY or SELL
             size: int,  # Shares to buy or sell
-            price: float = None,
+            price: TokenPrice | None = None,
             order_type: OrderType = OrderType.FAK  # Fill and Kill (FAK) Order
     ) -> bool:
         if price is None:
