@@ -57,5 +57,3 @@ def start():
     global job
     job = BTCHourlyJob()
     job.start()
-
-start()
