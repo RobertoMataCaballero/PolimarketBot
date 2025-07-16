@@ -3,31 +3,11 @@ import calendar
 import schedule
 
 from source.dates.et_timezone import get_et_datetime_now
-from source.interactor.btc.btc_hourly import get_current_event_id, buy_job, print_prices
 from source.interactor.btc.btc_hourly_automarket import BTCHourlyMarket
 from source.interactor.models.auto_job import AutoJob
 from source.interactor.models.auto_market import AutoMarket
 from source.logger.logger import logger
 from source.polymarket.series import slug_btc_updown_hourly, get_serie_event
-
-
-def start_jobs():
-    logger.debug("Starting jobs")
-    manual_jobs()
-    schedule_jobs()
-    logger.debug("Jobs started")
-
-
-def manual_jobs():
-    get_current_event_id()
-    buy_job()
-    print_prices()
-
-
-def schedule_jobs():
-    schedule.every(1).hour.at(":01").do(get_current_event_id)
-    schedule.every(1).hour.at(":59").do(print_prices)
-    schedule.every(1).minute.do(buy_job)
 
 job = None
 class BTCHourlyJob(AutoJob):
@@ -77,3 +57,5 @@ def start():
     global job
     job = BTCHourlyJob()
     job.start()
+
+start()

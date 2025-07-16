@@ -7,7 +7,25 @@ from source.polymarket.models.token import Token
 class BTCHourlyMarket(AutoMarket):
     def __init__(self, market: Market):
         super().__init__(market)
+        self.abandoned_50 = False
+        self.is_going_to_flip = False
 
     def should_buy(self, token: Token) -> bool:
+        already_bought = any(share != 0 for share in self.shares)
         minute = get_et_datetime_now().minute
+        favourite_token = self.favourite_token()
+        price = favourite_token.price
+
+        if already_bought:
+            return False
+        if minute < 3 or minute > 58:
+            return False
+        if self.is_going_to_flip and token == self.least_favourite_token() and token.price <= 16:
+            return True # return True for flip prediction
+        if self.abandoned_50 and (50 < price < 55):
+            self.is_going_to_flip = True
+        if price > 0.63:
+            self.abandoned_50 = True
+            if 3 < minute <= 10 and token == self.favourite_token():
+                return False # return True for linear prediction
         return False
