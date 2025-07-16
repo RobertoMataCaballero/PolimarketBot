@@ -27,7 +27,7 @@ def get_event(event_id: int) -> Event | None:
     markets_json = json["markets"]
     series_json = json.get("series")
     serie_id = ""
-    if series_json:
+    if series_json and len(series_json) > 0:
         serie_id = series_json[0].get("id")
 
     markets: list[Market] = []
