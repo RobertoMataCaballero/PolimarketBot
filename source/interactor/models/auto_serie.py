@@ -1,14 +1,16 @@
 from source.interactor.models.auto_event import AutoEvent
 from source.logger.logger import logger
 from source.polymarket.models.serie import Serie
-from source.polymarket.series import get_serie
+from source.polymarket.series import SerieClientProtocol, SerieClient
 
 
 class AutoSerie:
     def __init__(self,
-                 serie: Serie):
+                 serie: Serie,
+                 serie_client: SerieClientProtocol = SerieClient()):
         self.serie = serie
         self.events = [AutoEvent(event) for event in serie.events if not event.closed]
+        self.serie_client = serie_client
 
     def __eq__(self, other):
         return self.serie == other.serie
@@ -26,7 +28,7 @@ class AutoSerie:
             logger.info(f"Serie {self.serie} closed")
 
     def update(self):
-        serie = get_serie(self.serie.slug)
+        serie = self.serie_client.get_serie(slug=self.serie.slug)
         if not serie:
             return
         self.serie = serie

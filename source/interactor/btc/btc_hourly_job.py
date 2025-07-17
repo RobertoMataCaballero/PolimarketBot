@@ -7,12 +7,14 @@ from source.interactor.btc.btc_hourly_automarket import BTCHourlyMarket
 from source.interactor.models.auto_job import AutoJob
 from source.interactor.models.auto_market import AutoMarket
 from source.logger.logger import logger
-from source.polymarket.series import slug_btc_updown_hourly, get_serie_event
+from source.polymarket.series import slug_btc_updown_hourly, SerieClient, SerieClientProtocol
 
 job = None
 class BTCHourlyJob(AutoJob):
-    def __init__(self):
+    def __init__(self,
+                 serie_client: SerieClientProtocol = SerieClient()):
         super().__init__()
+        self.serie_client = serie_client
         self.market: AutoMarket | None = None
         self.serie_slug = slug_btc_updown_hourly
         self.dollars_to_invest = 2.0
@@ -30,7 +32,7 @@ class BTCHourlyJob(AutoJob):
         day = datetime.day
         month = calendar.month_name[datetime.month]
         expected_title = f"{month} {day}, {hour_am_pm}"
-        event = get_serie_event(self.serie_slug, expected_title)
+        event = self.serie_client.get_serie_event(self.serie_slug, expected_title)
         if event and event.markets and len(event.markets) > 0:
             market = event.markets[0]
             self.market = BTCHourlyMarket(market)

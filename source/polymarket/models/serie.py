@@ -8,7 +8,7 @@ class Serie:
                  name: str,
                  slug: str,
                  closed: str,
-                 events: list[Event] = ()):
+                 events: list[Event] = []):
         self.serie_id = serie_id
         self.name = name
         self.slug = slug

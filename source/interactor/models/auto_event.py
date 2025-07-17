@@ -1,14 +1,16 @@
 from source.interactor.models.auto_market import AutoMarket
 from source.logger.logger import logger
-from source.polymarket.events import get_event
+from source.polymarket.events import EventClientProtocol, EventClient
 from source.polymarket.models.event import Event
 
 
 class AutoEvent:
     def __init__(self,
-                 event: Event):
+                 event: Event,
+                 event_client: EventClientProtocol = EventClient()):
         self.event = event
         self.markets = [AutoMarket(market) for market in event.markets if not market.closed]
+        self.event_client = event_client
 
     def __eq__(self, other):
         return self.event == other.event
@@ -26,7 +28,7 @@ class AutoEvent:
             logger.info(f"Event {self.event} closed")
 
     def update(self):
-        event = get_event(self.event.event_id)
+        event = self.event_client.get_event(self.event.event_id)
         if not event:
             return
         self.event = event

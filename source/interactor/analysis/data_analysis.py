@@ -1,10 +1,11 @@
 from source.interactor.analysis.historic_event import get_historic_event
 from source.logger.logger import logger
-from source.polymarket.series import get_serie_events
+from source.polymarket.series import SerieClient
 
 
-def get_historic_serie(slug: str):
-    events = get_serie_events(slug)
+def get_historic_serie(slug: str,
+                       series_client: SerieClient = SerieClient()):
+    events = series_client.get_serie_events(slug)
     array = []
     counter = 0
     for event in events:

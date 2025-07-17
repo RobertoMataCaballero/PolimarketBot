@@ -9,7 +9,7 @@ class Event:
                  name: str,
                  slug: str,
                  closed: str,
-                 markets: list[Market] = ()):
+                 markets: list[Market] = []):
         self.event_id = event_id
         self.serie_id = serie_id
         self.name = name

@@ -6,12 +6,14 @@ from source.interactor.models.auto_event import AutoEvent
 from source.interactor.models.auto_job import AutoJob
 from source.logger.logger import logger
 from source.polymarket.constants import YES
-from source.polymarket.series import get_serie_event
+from source.polymarket.series import SerieClient, SerieClientProtocol
 
 job = None
 class BTCDailyPriceJob(AutoJob):
-    def __init__(self):
+    def __init__(self,
+                 serie_client: SerieClientProtocol = SerieClient()):
         super().__init__()
+        self.serie_client = serie_client
         self.event: AutoEvent | None = None
         self.serie_slug = "btc-daily-neg-risk"
         self.dollars_to_invest = 2.0
@@ -24,7 +26,7 @@ class BTCDailyPriceJob(AutoJob):
 
     def get_current_event(self):
         expected_title = get_et_day_month_for_dailies()
-        event = get_serie_event(self.serie_slug, expected_title)
+        event = self.serie_client.get_serie_event(self.serie_slug, expected_title)
         self.event = AutoEvent(event)
 
     def schedule(self):

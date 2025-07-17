@@ -1,3 +1,4 @@
+import time
 from typing import final
 
 from py_clob_client.clob_types import OrderType, OrderArgs
@@ -108,6 +109,7 @@ class AutoMarket:
                 self.shares[token.token_id] -= size
             else:
                 self.shares[token.token_id] += size
+                time.sleep(1)
                 # Place limit order for auto sell
                 self.trade_token(token=token,
                                  side=SELL,
@@ -115,7 +117,7 @@ class AutoMarket:
                                  price=self.autosell_price,
                                  order_type=OrderType.GTC)
         except Exception as e:
-            logger.error(f"Tried {side} {size} at {price} at ET {get_et_datetime_now()}, token {token}")
+            logger.error(f"Tried {order_type} {side} {size} at {price} at ET {get_et_datetime_now()}, token {token}")
             logger.error(f"Error posting order: {e}")
             return False
         return True

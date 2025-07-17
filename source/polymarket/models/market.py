@@ -11,7 +11,7 @@ class Market:
                  mini_name: str,
                  condition_id: ConditionId,
                  closed: str,
-                 tokens: list[Token] = ()):
+                 tokens: list[Token] = []):
         self.market_id = market_id
         self.event_id = event_id
         self.slug = slug

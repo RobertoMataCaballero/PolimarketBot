@@ -6,7 +6,7 @@ class Token:
     def __init__(self,
                  token_id: TokenId,
                  name: str,
-                 price: TokenPrice = None,
+                 price: TokenPrice = 0.5,
                  winner: str = "false"):
         self.token_id = token_id
         self.name = name
