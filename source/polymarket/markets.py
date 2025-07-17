@@ -1,8 +1,11 @@
+from typing import Protocol, runtime_checkable
+
+from py_clob_client.client import ClobClient
+
 from source.logger.logger import logger
-from source.polymarket.client import client
+from source.polymarket.client import client as poly_client
 from source.polymarket.models.market import Market
 from source.polymarket.models.token import Token
-from typing import Protocol, runtime_checkable
 
 
 @runtime_checkable
@@ -16,12 +19,15 @@ class MarketClientProtocol(Protocol):
 
 
 class MarketClient(MarketClientProtocol):
+    def __init__(self, client: ClobClient = poly_client):
+        self.client = client
+
     def get_market(self,
                    condition_id: str,
                    market_id: str = "",
                    mini_name: str = "",
                    event_id: str = "") -> Market | None:
-        json = client.get_market(condition_id)
+        json = self.client.get_market(condition_id)
         if not json:
             return None
 

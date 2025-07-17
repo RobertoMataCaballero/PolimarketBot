@@ -6,7 +6,8 @@ from py_clob_client.order_builder.constants import BUY, SELL
 
 from source.dates.et_timezone import get_et_datetime_now
 from source.logger.logger import logger
-from source.polymarket.client import client
+from source.polymarket.clients.OrderClient import OrderClientProtocol, OrderClient
+from source.polymarket.clients.TokenClient import TokenClientProtocol, TokenClient
 from source.polymarket.constants import WINNER_PRICE
 from source.polymarket.models.market import Market
 from source.polymarket.models.token import Token
@@ -14,13 +15,19 @@ from source.polymarket.type_alias import TokenId, TokenPrice
 
 
 class AutoMarket:
-    def __init__(self,
-                 market: Market):
+    def __init__(
+            self,
+            market: Market,
+            token_client: TokenClientProtocol = TokenClient(),
+            order_client: OrderClientProtocol = OrderClient()
+    ):
         self.market = market
         self.autosell_price: TokenPrice = 0.95
         self.shares: dict[str, int] = {}
         for token in market.tokens:
             self.shares[token.token_id] = 0
+        self.token_client = token_client
+        self.order_client = order_client
 
     def __eq__(self, other):
         return self.market == other.market
@@ -40,10 +47,9 @@ class AutoMarket:
                 logger.info(f"Market {self.market} closed")
 
     @final
-    @staticmethod
-    def get_price(token_id: TokenId, side: str = SELL) -> float:
-        price: TokenPrice = float(client.get_price(token_id, side=side).get("price"))
-        return round(price, 3)
+    def get_price(self, token_id: TokenId, side: str = SELL) -> TokenPrice:
+        price: TokenPrice = self.token_client.get_price(token_id=token_id, side=side)
+        return price
 
     @final
     def print_prices(self):
@@ -99,10 +105,10 @@ class AutoMarket:
             side=side,
             token_id=token.token_id
         )
-        signed_order = client.create_order(order_args)
+        signed_order = self.order_client.create_order(order_args)
 
         try:
-            resp = client.post_order(order=signed_order, orderType=order_type)
+            resp = self.order_client.post_order(order=signed_order, orderType=order_type)
             logger.debug(f"{side} {size} at {price} at ET {get_et_datetime_now()}, token {token}")
             logger.debug(resp)
             if side == SELL:
