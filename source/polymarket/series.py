@@ -17,12 +17,14 @@ def get_serie_json(slug: str):
 
     response = requests.request("GET", url, params=querystring, verify=is_debug_active != True)
     json = response.json()
-    return json
+    if json and len(json) > 0:
+        return json[0]
+    return None
 
 
 def get_serie_events(slug: str):
     serie = get_serie_json(slug)
-    events = serie[0]["events"]
+    events = serie["events"]
     return events
 
 
@@ -48,10 +50,7 @@ def get_serie_event(slug: str, title: str) -> Event | None:
 
 
 def get_serie(slug: str) -> Serie | None:
-    series = get_serie_json(slug)
-    if not series:
-        return None
-    serie = series[0]
+    serie = get_serie_json(slug)
 
     events_json = serie["events"]
 
