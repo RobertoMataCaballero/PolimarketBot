@@ -1,0 +1,56 @@
+{
+  "accepting_order_timestamp": "2025-07-15T12:32:31Z",
+  "accepting_orders": true,
+  "active": true,
+  "archived": false,
+  "closed": false,
+  "condition_id": "0xf583a661bb95ee81b5bce12cd2e0769b195ea2e071034765c294a3642fc950f0",
+  "description": "This market will resolve to \"Up\" if the close price is greater than or equal to the open price for the BTC/USDT 1 Hour candle that begins on the time and date specified in the title. Otherwise, this market will resolve to \"Down\".\n\nThe resolution source for this market is information from Binance, specifically the BTC/USDT pair (https://www.binance.com/en/trade/BTC_USDT). The close « C » and open « O » displayed at the top of the graph for the relevant \"1H\" candle will be used once the data for that candle is finalized.\n\nPlease note that this market is about the price according to Binance BTC/USDT, not according to other sources or spot markets.",
+  "enable_order_book": true,
+  "end_date_iso": "2025-07-17T00:00:00Z",
+  "fpmm": "0x2A4EDF7554c243Ed1671278C3F9c6aD458c9A6c9",
+  "game_start_time": null,
+  "icon": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+  "image": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+  "is_50_50_outcome": false,
+  "maker_base_fee": 0,
+  "market_slug": "bitcoin-up-or-down-july-17-9am-et",
+  "minimum_order_size": 5,
+  "minimum_tick_size": 0.01,
+  "neg_risk": false,
+  "neg_risk_market_id": "",
+  "neg_risk_request_id": "",
+  "notifications_enabled": true,
+  "question": "Bitcoin Up or Down - July 17, 9AM ET",
+  "question_id": "0x4628741b1a83ada70837c07733834e7a7cd3e71c75424e3c0e7536b726049b9f",
+  "rewards": {
+    "max_spread": 0,
+    "min_size": 0,
+    "rates": null
+  },
+  "seconds_delay": 0,
+  "tags": [
+    "Crypto",
+    "Bitcoin",
+    "Crypto Prices",
+    "Recurring",
+    "Up or Down",
+    "Hide From New",
+    "1H"
+  ],
+  "taker_base_fee": 0,
+  "tokens": [
+    {
+      "outcome": "Up",
+      "price": 0.545,
+      "token_id": "5454550502647327477783142796767448028875847392358308495029908725222168691865",
+      "winner": false
+    },
+    {
+      "outcome": "Down",
+      "price": 0.455,
+      "token_id": "48570583637386479302227650769861531408671538294101992122849346198051466102878",
+      "winner": false
+    }
+  ]
+}
