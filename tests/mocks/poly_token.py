@@ -11,7 +11,7 @@ class TokenMocks:
         token = Token(
             token_id='107115001076343400219946645771307895125973561882003992782595950691565347987168',
             name='Up',
-            price=0.40,
+            price=0.60,
             winner=False
         )
         return token
@@ -22,7 +22,7 @@ class TokenMocks:
         token = Token(
             token_id='18378565001420944952074338353514577536836192642965169214743403092975462904672',
             name='Down',
-            price=0.60,
+            price=0.40,
             winner=False
         )
         return token

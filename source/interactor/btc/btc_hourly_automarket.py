@@ -1,12 +1,19 @@
 from source.dates.et_timezone import get_et_datetime_now
 from source.interactor.models.auto_market import AutoMarket
+from source.polymarket.clients.OrderClient import OrderClient, OrderClientProtocol
+from source.polymarket.clients.TokenClient import TokenClient, TokenClientProtocol
 from source.polymarket.models.market import Market
 from source.polymarket.models.token import Token
 
 
 class BTCHourlyMarket(AutoMarket):
-    def __init__(self, market: Market):
-        super().__init__(market)
+    def __init__(
+            self,
+            market: Market,
+            token_client: TokenClientProtocol = TokenClient(),
+            order_client: OrderClientProtocol = OrderClient()
+    ):
+        super().__init__(market, token_client, order_client)
         self.abandoned_50 = False
         self.is_going_to_flip = False
 

@@ -108,11 +108,12 @@ class AutoMarket:
         signed_order = self.order_client.create_order(order_args)
 
         try:
-            resp = self.order_client.post_order(order=signed_order, orderType=order_type)
+            resp = self.order_client.post_order(order=signed_order, order_type=order_type)
             logger.debug(f"{side} {size} at {price} at ET {get_et_datetime_now()}, token {token}")
             logger.debug(resp)
             if side == SELL:
-                self.shares[token.token_id] -= size
+                if order_type == OrderType.FAK or order_type == OrderType.FOK:
+                    self.shares[token.token_id] -= size
             else:
                 self.shares[token.token_id] += size
                 time.sleep(1)

@@ -1,5 +1,5 @@
 from source.polymarket.models.market import Market
-from tests.mocks.token import TokenMocks
+from tests.mocks.poly_token import TokenMocks
 
 
 class MarketMocks:

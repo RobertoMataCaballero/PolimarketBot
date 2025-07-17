@@ -4,9 +4,6 @@ from source.polymarket.models.token import Token
 
 
 class BTCDailyMarket(AutoMarket):
-    def __init__(self, market: Market):
-        super().__init__(market)
-
     def should_buy(self, token: Token) -> bool:
         favourite_token = self.favourite_token()
         if token != favourite_token:
