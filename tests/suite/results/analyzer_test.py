@@ -17,7 +17,7 @@ def test_auto_market_linear():
 
 def test_auto_market_linear_inverse():
     prices = PriceMocks.price_linear()
-    inverse_prices = PriceMocks.inverse_price(prices)
+    inverse_prices = PriceMocks.inverse_prices(prices)
     auto_market = AutoMarketMocks.auto_market()
 
     expected_results = AutoMarketResults(

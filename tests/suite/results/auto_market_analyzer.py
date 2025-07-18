@@ -1,7 +1,6 @@
 from dataclasses import dataclass, field
 
 from source.interactor.models.auto_market import AutoMarket
-from tests.mocks.auto_market import AutoMarketMocks
 from tests.mocks.order_client_mock import OrderClientMock
 from tests.mocks.poly_token import TokenMocks
 from tests.mocks.prices import Prices, PriceMocks

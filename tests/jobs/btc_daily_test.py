@@ -23,7 +23,7 @@ def test_result_linear():
 
 def test_result_linear_inverse():
     prices = PriceMocks.price_linear()
-    inverse_prices = PriceMocks.inverse_price(prices)
+    inverse_prices = PriceMocks.inverse_prices(prices)
     market = MarketMocks.market()
     auto_market = BTCDailyMarket(market=market)
 
