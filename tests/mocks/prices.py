@@ -2,6 +2,7 @@
 
 type Prices = list[float]
 
+
 class PriceMocks:
     """A class to generate mock price data for testing purposes."""
 
@@ -48,7 +49,157 @@ class PriceMocks:
         return prices
 
     @staticmethod
+    def price_50_equalize() -> Prices:
+        """Generates a list of prices that go to 0.95, then go to 0.5 and back to 1.0"""
+        prices: Prices = []
+        # First segment: 0.5 to 0.95 (0-15)
+        for i in range(15):
+            prices.append(round(0.5 + (0.95 - 0.5) * (i / 14), 2))
+        # Second segment: 0.95 to 0.5 (15-30)
+        for i in range(15):
+            prices.append(round(0.95 - (0.95 - 0.5) * (i / 14), 2))
+        # Third segment: 0.5 to 0.95 (31-45)
+        for i in range(15):
+            prices.append(round(0.5 + (0.95 - 0.5) * (i / 14), 2))
+        # Forth segment: 0.95 to 1.0 (46-60)
+        for i in range(15):
+            prices.append(round(0.95 + (1.0 - 0.95) * (i / 14), 2))
+        return prices
+
+    @staticmethod
     def inverse_price(prices: Prices) -> Prices:
-        """Generates a list of inverse prices based on the provided prices."""
+        """Generates a list of inverse prices based on the provided prices.
+        Each price is transformed to 1.0 - price, rounded to two decimal places.
+        For example, if the input prices go from 0.5 to 1.0, the output will be from 0.5 to 0.0"""
         prices_inverse: Prices = [round(1.0 - p, 2) for p in prices]
         return prices_inverse
+
+    @staticmethod
+    def count_flips_and_equalize(
+            arr: list[float],
+            high: float = 0.9,
+            low: float = 0.1,
+            mid: float = 0.5,
+            tolerance: float = 0.05
+    ) -> tuple[int, int, int, int]:
+        flips = 0
+        equalize = 0
+        inverse_flips = 0
+        inverse_equalize = 0
+        n = len(arr)
+
+        # Flip detection: high to low
+        in_high = arr[0] >= high - tolerance
+        for i in range(1, n):
+            if in_high and arr[i] <= low + tolerance:
+                flips += 1
+                in_high = False
+            if arr[i] >= high - tolerance:
+                in_high = True
+
+        # Inverse flip detection: low to high
+        in_low = arr[0] <= low + tolerance
+        for i in range(1, n):
+            if in_low and arr[i] >= high - tolerance:
+                inverse_flips += 1
+                in_low = False
+            if arr[i] <= low + tolerance:
+                in_low = True
+
+        # Equalize detection: high -> below mid -> high
+        i = 0
+        while i < n:
+            if arr[i] >= high - tolerance:
+                j = i + 1
+                while j < n and arr[j] > mid + tolerance:
+                    j += 1
+                if j < n and arr[j] <= mid + tolerance:
+                    k = j + 1
+                    while k < n and arr[k] < high - tolerance:
+                        k += 1
+                    if k < n and arr[k] >= high - tolerance:
+                        equalize += 1
+                        i = k
+                        continue
+            i += 1
+
+        # Inverse equalize detection: low -> above mid -> low
+        i = 0
+        while i < n:
+            if arr[i] <= low + tolerance:
+                j = i + 1
+                while j < n and arr[j] < mid - tolerance:
+                    j += 1
+                if j < n and arr[j] >= mid - tolerance:
+                    k = j + 1
+                    while k < n and arr[k] > low + tolerance:
+                        k += 1
+                    if k < n and arr[k] <= low + tolerance:
+                        inverse_equalize += 1
+                        i = k
+                        continue
+            i += 1
+
+        return flips, equalize, inverse_flips, inverse_equalize
+
+
+def test_count_linear():
+    """Test the count_flips_and_equalize function with linear prices."""
+    prices = PriceMocks.price_linear()
+    flips, equalize, inverse_flips, inverse_equalize = PriceMocks.count_flips_and_equalize(prices)
+    assert flips == 0, f"Expected 0 flips, got {flips}"
+    assert equalize == 0, f"Expected 0 equalizes, got {equalize}"
+    assert inverse_flips == 0, f"Expected 0 inverse flips, got {inverse_flips}"
+    assert inverse_equalize == 0, f"Expected 0 inverse equalizes, got {inverse_equalize}"
+
+
+def test_count_flip():
+    """Test the count_flips_and_equalize function with flip prices."""
+    prices = PriceMocks.price_flip()
+    flips, equalize, inverse_flips, inverse_equalize = PriceMocks.count_flips_and_equalize(prices)
+    assert flips == 1, f"Expected 1 flip, got {flips}"
+    assert inverse_flips == 0, f"Expected 0 inverse flips, got {inverse_flips}"
+    assert equalize == 0, f"Expected 0 equalizes, got {equalize}"
+    assert inverse_equalize == 0, f"Expected 0 inverse equalizes, got {inverse_equalize}"
+
+
+def test_count_flip_inverse():
+    """Test the count_flips_and_equalize function with flip prices."""
+    prices = PriceMocks.price_flip()
+    prices_inverse = PriceMocks.inverse_price(prices)
+    flips, equalize, inverse_flips, inverse_equalize = PriceMocks.count_flips_and_equalize(prices_inverse)
+    assert flips == 0, f"Expected 0 flip, got {flips}"
+    assert inverse_flips == 1, f"Expected 1 inverse flips, got {inverse_flips}"
+    assert equalize == 0, f"Expected 0 equalizes, got {equalize}"
+    assert inverse_equalize == 0, f"Expected 0 inverse equalizes, got {inverse_equalize}"
+
+
+def test_count_flips():
+    """Test the count_flips_and_equalize function with two flips."""
+    prices = PriceMocks.price_flips()
+    flips, equalize, inverse_flips, inverse_equalize = PriceMocks.count_flips_and_equalize(prices)
+    assert flips == 1, f"Expected 1 flips, got {flips}"
+    assert inverse_flips == 1, f"Expected 1 inverse flips, got {inverse_flips}"
+    assert equalize == 0, f"Expected 0 equalizes, got {equalize}"
+    assert inverse_equalize == 0, f"Expected 0 inverse equalizes, got {inverse_equalize}"
+
+
+def test_count_equalize():
+    """Test the count_flips_and_equalize function with equalize prices."""
+    prices = PriceMocks.price_50_equalize()
+    flips, equalize, inverse_flips, inverse_equalize = PriceMocks.count_flips_and_equalize(prices)
+    assert flips == 0, f"Expected 0 flip, got {flips}"
+    assert inverse_flips == 0, f"Expected 0 inverse flips, got {inverse_flips}"
+    assert equalize == 1, f"Expected 1 equalize, got {equalize}"
+    assert inverse_equalize == 0, f"Expected 0 inverse equalizes, got {inverse_equalize}"
+
+
+def test_count_equalize_inverse():
+    """Test the count_flips_and_equalize function with equalize prices."""
+    prices = PriceMocks.price_50_equalize()
+    prices_inverse = PriceMocks.inverse_price(prices)
+    flips, equalize, inverse_flips, inverse_equalize = PriceMocks.count_flips_and_equalize(prices_inverse)
+    assert flips == 0, f"Expected 0 flip, got {flips}"
+    assert inverse_flips == 0, f"Expected 0 inverse flips, got {inverse_flips}"
+    assert equalize == 0, f"Expected 1 equalize, got {equalize}"
+    assert inverse_equalize == 1, f"Expected 0 inverse equalizes, got {inverse_equalize}"

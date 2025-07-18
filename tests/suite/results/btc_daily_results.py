@@ -30,7 +30,7 @@ def test_result_linear_inverse():
         is_worth_selling=False,
         is_worth_waiting=False,
         are_shares_bought=False,
-        price_limit_borders_passed={0, 10, 20, 30, 40, 50}
+        price_limit_borders_passed={0, 5, 10, 20, 30, 40, 50}
     )
 
     test_auto_market_results(auto_market=auto_market,
