@@ -106,39 +106,59 @@ class PriceMocks:
             if arr[i] <= low + tolerance:
                 in_low = True
 
-        # Equalize detection: high -> below mid -> high
+        # Equalize detection: high -> mid region -> high
+        # Look for pattern: sustained high -> drop towards mid -> return to high
         i = 0
         while i < n:
+            # Find start of high region
             if arr[i] >= high - tolerance:
-                j = i + 1
-                while j < n and arr[j] > mid + tolerance:
-                    j += 1
-                if j < n and arr[j] <= mid + tolerance:
-                    k = j + 1
-                    while k < n and arr[k] < high - tolerance:
-                        k += 1
-                    if k < n and arr[k] >= high - tolerance:
-                        equalize += 1
-                        i = k
-                        continue
-            i += 1
+                high_start = i
+                # Find end of high region
+                while i < n and arr[i] >= high - tolerance:
+                    i += 1
 
-        # Inverse equalize detection: low -> above mid -> low
+                if i < n:  # We found a drop from high
+                    mid_start = i
+                    # Look for movement towards mid (but not necessarily reaching low)
+                    # The key is that it should NOT go to low territory
+                    lowest_in_mid = arr[i]
+                    while i < n and arr[i] < high - tolerance and arr[i] > low + tolerance:
+                        lowest_in_mid = min(lowest_in_mid, arr[i])
+                        i += 1
+
+                    # Check if we reached mid region (around 0.5) and then returned to high
+                    if (i < n and arr[i] >= high - tolerance and
+                        lowest_in_mid <= mid + tolerance and
+                        mid_start < i):  # Ensure we actually had a mid period
+                        equalize += 1
+            else:
+                i += 1
+
+        # Inverse equalize detection: low -> mid region -> low
         i = 0
         while i < n:
+            # Find start of low region
             if arr[i] <= low + tolerance:
-                j = i + 1
-                while j < n and arr[j] < mid - tolerance:
-                    j += 1
-                if j < n and arr[j] >= mid - tolerance:
-                    k = j + 1
-                    while k < n and arr[k] > low + tolerance:
-                        k += 1
-                    if k < n and arr[k] <= low + tolerance:
+                low_start = i
+                # Find end of low region
+                while i < n and arr[i] <= low + tolerance:
+                    i += 1
+
+                if i < n:  # We found a rise from low
+                    mid_start = i
+                    # Look for movement towards mid (but not necessarily reaching high)
+                    highest_in_mid = arr[i]
+                    while i < n and arr[i] > low + tolerance and arr[i] < high - tolerance:
+                        highest_in_mid = max(highest_in_mid, arr[i])
+                        i += 1
+
+                    # Check if we reached mid region and then returned to low
+                    if (i < n and arr[i] <= low + tolerance and
+                        highest_in_mid >= mid - tolerance and
+                        mid_start < i):  # Ensure we actually had a mid period
                         inverse_equalize += 1
-                        i = k
-                        continue
-            i += 1
+            else:
+                i += 1
 
         return flips, equalize, inverse_flips, inverse_equalize
 
