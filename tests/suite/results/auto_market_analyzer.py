@@ -23,9 +23,11 @@ class AutoMarketResults:
     number_of_50_equalize: int = 0
 
 
-def test_auto_market_results(auto_market: AutoMarket,
-                             prices: Prices,
-                             expected_results: AutoMarketResults | None = None) -> AutoMarketResults:
+def auto_market_results(
+        auto_market: AutoMarket,
+        prices: Prices,
+        expected_results: AutoMarketResults | None = None
+) -> AutoMarketResults:
     """
         Test the results of an auto market simulation.
 
@@ -57,6 +59,10 @@ def test_auto_market_results(auto_market: AutoMarket,
 
     shares = auto_market.shares[token.token_id]
     assert shares == 0, "Expected no shares at the start"
+
+    counts = PriceMocks.count_flips_and_equalize(prices)
+    results.number_of_flips = counts.flips + counts.inverse_flips
+    results.number_of_50_equalize = counts.equalize + counts.inverse_equalize
 
     for price in prices:
         # Check if the price crosses any of the predefined borders
@@ -105,7 +111,7 @@ def test_auto_market_linear():
         is_worth_selling=False,
         is_worth_waiting=False
     )
-    test_auto_market_results(auto_market, prices, expected_results)
+    auto_market_results(auto_market, prices, expected_results)
 
 
 def test_auto_market_linear_inverse():
@@ -119,4 +125,4 @@ def test_auto_market_linear_inverse():
         is_worth_selling=False,
         is_worth_waiting=False
     )
-    test_auto_market_results(auto_market, inverse_prices, expected_results)
+    auto_market_results(auto_market, inverse_prices, expected_results)
