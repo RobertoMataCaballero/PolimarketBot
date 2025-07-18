@@ -100,29 +100,3 @@ def auto_market_results(
             f"Expected price limit borders {expected_results.price_limit_borders_passed}, got {results.price_limit_borders_passed}"
 
     return results
-
-def test_auto_market_linear():
-    prices = PriceMocks.price_linear()
-    auto_market = AutoMarketMocks.auto_market()
-
-    expected_results = AutoMarketResults(
-        are_shares_bought=False,
-        price_limit_borders_passed=PRICE_LIMIT_BORDERS,
-        is_worth_selling=False,
-        is_worth_waiting=False
-    )
-    auto_market_results(auto_market, prices, expected_results)
-
-
-def test_auto_market_linear_inverse():
-    prices = PriceMocks.price_linear()
-    inverse_prices = PriceMocks.inverse_price(prices)
-    auto_market = AutoMarketMocks.auto_market()
-
-    expected_results = AutoMarketResults(
-        are_shares_bought=False,
-        price_limit_borders_passed={0, 5, 10, 20, 30, 40, 50},
-        is_worth_selling=False,
-        is_worth_waiting=False
-    )
-    auto_market_results(auto_market, inverse_prices, expected_results)

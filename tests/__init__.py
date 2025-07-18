@@ -1,4 +1,5 @@
-from tests import btc_hourly_test, numbers_test
+from tests import numbers_test
+from tests.jobs import btc_hourly_test
 from source.logger.logger import logger
 
 

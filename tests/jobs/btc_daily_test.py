@@ -1,7 +1,7 @@
 from source.interactor.btc.btc_daily_automarket import BTCDailyMarket
 from tests.mocks.market import MarketMocks
 from tests.mocks.prices import PriceMocks
-from tests.suite.results.auto_market_analyzer import test_auto_market_results, AutoMarketResults, PRICE_LIMIT_BORDERS
+from tests.suite.results.auto_market_analyzer import auto_market_results, AutoMarketResults, PRICE_LIMIT_BORDERS
 
 
 def test_result_linear():
@@ -16,9 +16,10 @@ def test_result_linear():
         price_limit_borders_passed=PRICE_LIMIT_BORDERS
     )
 
-    test_auto_market_results(auto_market=auto_market,
-                             prices=prices,
-                             expected_results=results)
+    auto_market_results(auto_market=auto_market,
+                        prices=prices,
+                        expected_results=results)
+
 
 def test_result_linear_inverse():
     prices = PriceMocks.price_linear()
@@ -33,6 +34,6 @@ def test_result_linear_inverse():
         price_limit_borders_passed={0, 5, 10, 20, 30, 40, 50}
     )
 
-    test_auto_market_results(auto_market=auto_market,
-                             prices=inverse_prices,
-                             expected_results=results)
+    auto_market_results(auto_market=auto_market,
+                        prices=inverse_prices,
+                        expected_results=results)
