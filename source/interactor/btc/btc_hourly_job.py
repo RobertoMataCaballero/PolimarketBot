@@ -2,7 +2,7 @@ import calendar
 
 import schedule
 
-from source.dates.et_timezone import get_et_datetime_now
+from source.dates.et_timezone import ETDateUtils
 from source.interactor.btc.btc_hourly_automarket import BTCHourlyMarket
 from source.interactor.models.auto_job import AutoJob
 from source.interactor.models.auto_market import AutoMarket
@@ -26,7 +26,7 @@ class BTCHourlyJob(AutoJob):
             return
 
     def get_current_market(self):
-        datetime = get_et_datetime_now()
+        datetime = ETDateUtils.get_et_datetime_now()
         hour = datetime.hour
         hour_am_pm = f"{hour % 12 or 12}{datetime.strftime('%p')}"  # e.g., '11PM'
         day = datetime.day

@@ -9,6 +9,7 @@ class TokenClientFixedMock(TokenClientProtocol):
 
     def __init__(self, price: TokenPrice = 0.5):
         self.price = price
+        """ The `price` attribute is expected to be a float value between 0 and 1 (e.g., 0.33)."""
 
     def get_price(self, token_id: TokenId, side: str) -> TokenPrice | None:
         """Mock method to return a fixed price for testing."""
@@ -24,6 +25,7 @@ class TokenClientInverseMock(TokenClientProtocol):
         """Initialize the mock with a specific token ID to care about and its price"""
         self.token_id = token_id
         self.price = price
+        """ The `price` attribute is expected to be a float value between 0 and 1 (e.g., 0.33)."""
 
     def get_price(self, token_id: TokenId, side: str) -> TokenPrice | None:
         """Mock method to return a fixed price for testing."""

@@ -3,6 +3,7 @@ from source.polymarket.type_alias import TokenId, TokenPrice
 
 
 class Token:
+    """Token class representing a market token with its attributes and methods."""
     def __init__(self,
                  token_id: TokenId,
                  name: str,
@@ -11,6 +12,8 @@ class Token:
         self.token_id = token_id
         self.name = name
         self.price: TokenPrice = round(float(price), 3)
+        """ The `price` attribute is expected to be a float value between 0 and 1 (e.g., 0.33)."""
+
         if isinstance(winner, bool):
             self.winner: bool = winner
         else:

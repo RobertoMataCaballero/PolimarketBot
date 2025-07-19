@@ -4,7 +4,7 @@ from typing import final
 from py_clob_client.clob_types import OrderType, OrderArgs
 from py_clob_client.order_builder.constants import BUY, SELL
 
-from source.dates.et_timezone import get_et_datetime_now
+from source.dates.et_timezone import ETDateUtils
 from source.logger.logger import logger
 from source.polymarket.clients.OrderClient import OrderClientProtocol, OrderClient
 from source.polymarket.clients.TokenClient import TokenClientProtocol, TokenClient
@@ -109,7 +109,7 @@ class AutoMarket:
 
         try:
             resp = self.order_client.post_order(order=signed_order, order_type=order_type)
-            logger.debug(f"{side} {size} at {price} at ET {get_et_datetime_now()}, token {token}")
+            logger.debug(f"{side} {size} at {price} at ET {ETDateUtils.get_et_datetime_now()}, token {token}")
             logger.debug(resp)
             if side == SELL:
                 if order_type == OrderType.FAK or order_type == OrderType.FOK:
@@ -124,7 +124,7 @@ class AutoMarket:
                                  price=self.autosell_price,
                                  order_type=OrderType.GTC)
         except Exception as e:
-            logger.error(f"Tried {order_type} {side} {size} at {price} at ET {get_et_datetime_now()}, token {token}")
+            logger.error(f"Tried {order_type} {side} {size} at {price} at ET {ETDateUtils.get_et_datetime_now()}, token {token}")
             logger.error(f"Error posting order: {e}")
             return False
         return True

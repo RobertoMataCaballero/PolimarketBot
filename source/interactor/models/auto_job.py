@@ -28,5 +28,5 @@ class AutoJob:
         return
 
     def schedule(self):
-        var = schedule.logger
+        _ = schedule.logger  # type: ignore # pylint: disable=unused-variable
         return

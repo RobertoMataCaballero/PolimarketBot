@@ -1,6 +1,6 @@
 import json
 
-from source.dates.et_timezone import get_et_datetime
+from source.dates.et_timezone import ETDateUtils
 from source.dates.iso_dates import get_datetime_from_iso
 from source.interactor.analysis.event_times import get_event_times_daily
 from source.logger.logger import logger
@@ -14,7 +14,7 @@ def get_historic_event(event_id: EventId,
     event = event_client.get_event_json(event_id)
     date_str = event["endDate"]
     date = get_datetime_from_iso(date_str)
-    date_et = get_et_datetime(date)
+    date_et = ETDateUtils.get_et_datetime(date)
     times = get_event_times_daily(date_et)
     start_timestamp = times.first_day.timestamp()
     end_timestamp = times.last_day.timestamp()

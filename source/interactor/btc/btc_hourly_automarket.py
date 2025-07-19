@@ -1,4 +1,4 @@
-from source.dates.et_timezone import get_et_datetime_now
+from source.dates.et_timezone import ETDateUtils
 from source.interactor.models.auto_market import AutoMarket
 from source.polymarket.clients.OrderClient import OrderClient, OrderClientProtocol
 from source.polymarket.clients.TokenClient import TokenClient, TokenClientProtocol
@@ -11,25 +11,28 @@ class BTCHourlyMarket(AutoMarket):
             self,
             market: Market,
             token_client: TokenClientProtocol = TokenClient(),
-            order_client: OrderClientProtocol = OrderClient()
+            order_client: OrderClientProtocol = OrderClient(),
+            et_date_utils: ETDateUtils = ETDateUtils()
     ):
         super().__init__(market, token_client, order_client)
+        self.et_date_utils = et_date_utils
         self.abandoned_50 = False
         self.is_going_to_flip = False
 
     def should_buy(self, token: Token) -> bool:
-        already_bought = any(share != 0 for share in self.shares)
-        minute = get_et_datetime_now().minute
+        already_bought = any(share != 0 for share in self.shares.values())
+        minute = self.et_date_utils.get_et_datetime_now().minute
         favourite_token = self.favourite_token()
         price = favourite_token.price
+        """ The `price` attribute is expected to be a float value between 0 and 1 (e.g., 0.33)."""
 
         if already_bought:
             return False
         if minute < 3 or minute > 58:
             return False
-        if self.is_going_to_flip and token == self.least_favourite_token() and token.price <= 16:
+        if self.is_going_to_flip and token == self.least_favourite_token() and token.price <= 0.16:
             return True # return True for flip prediction
-        if self.abandoned_50 and (50 < price < 55):
+        if self.abandoned_50 and (0.50 < price < 0.55):
             self.is_going_to_flip = True
         if price > 0.63:
             self.abandoned_50 = True

@@ -1,7 +1,7 @@
 import schedule
 
 from source.dates.esp_timezone import get_local_et_12pm_hour_string
-from source.dates.et_timezone import get_et_day_month_for_dailies
+from source.dates.et_timezone import ETDateUtils
 from source.interactor.models.auto_event import AutoEvent
 from source.interactor.models.auto_job import AutoJob
 from source.logger.logger import logger
@@ -25,7 +25,7 @@ class BTCDailyPriceJob(AutoJob):
             return
 
     def get_current_event(self):
-        expected_title = get_et_day_month_for_dailies()
+        expected_title = ETDateUtils.get_et_day_month_for_dailies()
         event = self.serie_client.get_serie_event(self.serie_slug, expected_title)
         self.event = AutoEvent(event)
 
