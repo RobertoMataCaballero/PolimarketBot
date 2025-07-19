@@ -19,7 +19,8 @@ class AutoMarket:
             self,
             market: Market,
             token_client: TokenClientProtocol = TokenClient(),
-            order_client: OrderClientProtocol = OrderClient()
+            order_client: OrderClientProtocol = OrderClient(),
+            et_date_utils: ETDateUtils = ETDateUtils()
     ):
         self.market = market
         self.autosell_price: TokenPrice = 0.95
@@ -28,6 +29,7 @@ class AutoMarket:
             self.shares[token.token_id] = 0
         self.token_client = token_client
         self.order_client = order_client
+        self.et_date_utils = et_date_utils
 
     def __eq__(self, other):
         return self.market == other.market
@@ -109,7 +111,7 @@ class AutoMarket:
 
         try:
             resp = self.order_client.post_order(order=signed_order, order_type=order_type)
-            logger.debug(f"{side} {size} at {price} at ET {ETDateUtils.get_et_datetime_now()}, token {token}")
+            logger.debug(f"{side} {size} at {price} at ET {self.et_date_utils.get_et_datetime_now()}, token {token}")
             logger.debug(resp)
             if side == SELL:
                 if order_type == OrderType.FAK or order_type == OrderType.FOK:
@@ -124,7 +126,7 @@ class AutoMarket:
                                  price=self.autosell_price,
                                  order_type=OrderType.GTC)
         except Exception as e:
-            logger.error(f"Tried {order_type} {side} {size} at {price} at ET {ETDateUtils.get_et_datetime_now()}, token {token}")
+            logger.error(f"Tried {order_type} {side} {size} at {price} at ET {self.et_date_utils.get_et_datetime_now()}, token {token}")
             logger.error(f"Error posting order: {e}")
             return False
         return True

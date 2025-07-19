@@ -14,8 +14,12 @@ class BTCHourlyMarket(AutoMarket):
             order_client: OrderClientProtocol = OrderClient(),
             et_date_utils: ETDateUtils = ETDateUtils()
     ):
-        super().__init__(market, token_client, order_client)
-        self.et_date_utils = et_date_utils
+        super().__init__(
+            market=market,
+            token_client=token_client,
+            order_client=order_client,
+            et_date_utils=et_date_utils
+        )
         self.abandoned_50 = False
         self.is_going_to_flip = False
 

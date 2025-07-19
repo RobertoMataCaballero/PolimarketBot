@@ -1,5 +1,6 @@
-from source.dates.et_timezone import ETDateUtils, et_timezone
 from datetime import datetime
+
+from source.dates.et_timezone import ETDateUtils, et_timezone
 
 
 class ETDateUtilsMock(ETDateUtils):
@@ -22,3 +23,17 @@ class ETDateUtilsMock(ETDateUtils):
             tzinfo=et_timezone
         )
         return dt
+
+    def set_timestamp(self, timestamp: int):
+        """
+        Set the mock timestamp to a specific value.
+
+        :param timestamp: The timestamp to set.
+        """
+        dt = datetime.fromtimestamp(timestamp, tz=et_timezone)
+        self.year = dt.year
+        self.month = dt.month
+        self.day = dt.day
+        self.hour = dt.hour
+        self.minute = dt.minute
+        self.second = dt.second

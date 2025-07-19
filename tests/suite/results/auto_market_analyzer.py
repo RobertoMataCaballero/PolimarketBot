@@ -1,12 +1,33 @@
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from source.interactor.models.auto_market import AutoMarket
+from source.polymarket.type_alias import TokenPrice
+from tests.mocks.et_datetime_utils_mock import ETDateUtilsMock
+from tests.mocks.market import MarketMocks
 from tests.mocks.order_client_mock import OrderClientMock
 from tests.mocks.poly_token import TokenMocks
 from tests.mocks.prices import Prices, PriceMocks
-from tests.mocks.token_client_mock import TokenClientFixedMock
+from tests.mocks.token_client_mock import TokenClientInverseMock
 
 PRICE_LIMIT_BORDERS: set[int] = {0, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 100}
+
+type TimeStamp = int
+type Times = list[TimeStamp]
+
+
+@dataclass
+class HistoricPrice:
+    """
+    Represents a historic price with an associated timestamp.
+    """
+    price: TokenPrice
+    timestamp: TimeStamp
+
+
+type EventHistoricPrice = list[HistoricPrice]
+type SerieHistoricPrice = list[EventHistoricPrice]
 
 
 @dataclass
@@ -25,6 +46,7 @@ class AutoMarketResults:
 def auto_market_results(
         auto_market: AutoMarket,
         prices: Prices,
+        times: Times | None = None,
         expected_results: AutoMarketResults | None = None
 ) -> AutoMarketResults:
     """
@@ -32,6 +54,7 @@ def auto_market_results(
 
         :param auto_market: The `AutoMarket` instance to test.
         :param prices: The `Prices` instance contains price data for the simulation.
+        :param times: Optional Specify the times corresponding to the prices, if applicable.
         :param expected_results: Optional `AutoMarketResults` instance with expected outcomes for validation.
     """
     results = AutoMarketResults(
@@ -50,11 +73,15 @@ def auto_market_results(
         market.tokens = [token]
     token = market.tokens[0]
     assert token is not None, "Expected a token to be present in the market"
+    auto_market.shares[token.token_id] = 0
 
-    token_client = TokenClientFixedMock()
+    token_client = TokenClientInverseMock(token_id=token.token_id)
     order_client = OrderClientMock()
+    et_date_utils = ETDateUtilsMock()
     auto_market.token_client = token_client
     auto_market.order_client = order_client
+    if times is not None:
+        auto_market.et_date_utils = et_date_utils
 
     shares = auto_market.shares[token.token_id]
     assert shares == 0, "Expected no shares at the start"
@@ -63,10 +90,16 @@ def auto_market_results(
     results.number_of_flips = counts.flips + counts.inverse_flips
     results.number_of_50_equalize = counts.equalize + counts.inverse_equalize
 
-    for price in prices:
+    if times is not None:
+        assert len(times) == len(prices), "Expected times to match prices length"
+
+    for time_point, price in zip(times or [1] * len(prices), prices):
+        if times is not None:
+            et_date_utils.set_timestamp(time_point)
+
         # Check if the price crosses any of the predefined borders
         results.price_limit_borders_passed.update(
-            border for border in PRICE_LIMIT_BORDERS if border / 100 <= price
+            border for border in PRICE_LIMIT_BORDERS if border / 100 <= round(price, 2)
         )
 
         shares = auto_market.shares[token.token_id]
@@ -99,3 +132,80 @@ def auto_market_results(
             f"Expected price limit borders {expected_results.price_limit_borders_passed}, got {results.price_limit_borders_passed}"
 
     return results
+
+
+def event_profitability_split(
+        auto_market: AutoMarket,
+        prices: Prices,
+        times: Times | None = None,
+) -> AutoMarketResults:
+    results = auto_market_results(
+        auto_market=auto_market,
+        prices=prices,
+        times=times
+    )
+    return results
+
+
+def event_profitability_historic(
+        auto_market: AutoMarket,
+        historic_prices: EventHistoricPrice,
+) -> AutoMarketResults:
+    results = event_profitability_split(
+        auto_market=auto_market,
+        prices=[hp.price for hp in historic_prices],
+        times=[hp.timestamp for hp in historic_prices] if historic_prices else None
+    )
+    return results
+
+
+def serie_profitability_historic(
+        auto_market: AutoMarket,
+        historic_prices: SerieHistoricPrice
+) -> list[AutoMarketResults]:
+    """
+    Test the profitability of an auto market over a series of historic prices.
+
+    :param auto_market: The `AutoMarket` instance to test.
+    :param historic_prices: A list of `HistoricPrice` instances containing price and timestamp data.
+    :return: An `AutoMarketResults` instance with the results of the test.
+    """
+    return [
+        event_profitability_historic(auto_market, prices)
+        for prices in historic_prices
+    ]
+
+
+def load_historic_prices(filename: str) -> SerieHistoricPrice:
+    """
+    Load historic prices from a JSON file into a SerieHistoricPrice structure.
+
+    :param filename: The name of the JSON file in the resources.json directory
+    :return: Parsed historic price series
+    """
+    # Construct path to resources.json directory
+    resources_dir = Path(__file__).parent.parent.parent / "resources" / "json"
+    file_path = resources_dir / filename
+
+    # Ensure the file exists
+    if not file_path.exists():
+        raise FileNotFoundError(f"Could not find file: {file_path}")
+
+    # Read and parse the JSON file
+    with open(file_path, 'r') as file:
+        raw_data = json.load(file)
+
+    # Transform the data into SerieHistoricPrice format
+    serie_historic_price = []
+
+    for event_prices in raw_data:
+        event_historic_price = []
+        for price_data in event_prices:
+            historic_price = HistoricPrice(
+                price=price_data["p"],  # Map "p" to price
+                timestamp=price_data["t"]  # Map "t" to timestamp
+            )
+            event_historic_price.append(historic_price)
+        serie_historic_price.append(event_historic_price)
+
+    return serie_historic_price
