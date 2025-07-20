@@ -7,9 +7,12 @@ from source.polymarket.clients.OrderClient import OrderClientProtocol, OrderResp
 
 class OrderClientMock(OrderClientProtocol):
     """Mock implementation of OrderClient for testing purposes."""
+    def __init__(self):
+        self.orders: list[OrderArgs] = []
 
     def create_order(self,
                      order_args: OrderArgs) -> SignedOrder:
+        self.orders.append(order_args)
         order = Order(
             salt=123456789,
             maker="0x0000000000000000000000000000000000000001",

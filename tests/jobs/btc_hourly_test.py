@@ -74,3 +74,13 @@ def test_profitability_serie():
     )
     result = serie_profitability_historic(auto_market=auto_market, historic_prices=serie_prices)
     assert len(result) == 6
+
+
+def test_profitability_serie_full():
+    serie_prices = load_historic_prices(filename="BTCDailyValuesFull.json")
+    market = MarketMocks.market()
+    auto_market = BTCHourlyMarket(
+        market=market
+    )
+    result = serie_profitability_historic(auto_market=auto_market, historic_prices=serie_prices)
+    assert len(result) == 97

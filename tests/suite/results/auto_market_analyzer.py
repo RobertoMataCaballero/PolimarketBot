@@ -2,10 +2,12 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from py_clob_client.order_builder.constants import BUY
+
 from source.interactor.models.auto_market import AutoMarket
+from source.logger.logger import logger
 from source.polymarket.type_alias import TokenPrice
 from tests.mocks.et_datetime_utils_mock import ETDateUtilsMock
-from tests.mocks.market import MarketMocks
 from tests.mocks.order_client_mock import OrderClientMock
 from tests.mocks.poly_token import TokenMocks
 from tests.mocks.prices import Prices, PriceMocks
@@ -35,12 +37,27 @@ class AutoMarketResults:
     """
     Results for testing the AutoMarket.
     """
+    is_worth: bool = False
     are_shares_bought: bool = True
+    shares_bought: float = 0.0
+    shares_sold: float = 0.0
+    money_spent: float = 0.0
+    money_earned: float = 0.0
     price_limit_borders_passed: set[int] = field(default_factory=lambda: PRICE_LIMIT_BORDERS.copy())
     is_worth_selling: bool = True
     is_worth_waiting: bool = True
     number_of_flips: int = 0
     number_of_50_equalize: int = 0
+
+    def __str__(self):
+        max_border = max(self.price_limit_borders_passed) if self.price_limit_borders_passed else "None"
+        string = (f"bought={self.are_shares_bought}, "
+                  f"max_border={max_border}, "
+                  f"worth_sel={self.is_worth_selling}, "
+                  f"worth_wait={self.is_worth_waiting}, "
+                  f"flips={self.number_of_flips}, "
+                  f"50_equalize={self.number_of_50_equalize}")
+        return string
 
 
 def auto_market_results(
@@ -108,6 +125,10 @@ def auto_market_results(
             if expected_results:
                 assert expected_results.is_worth_selling == results.is_worth_selling, \
                     f"Expected value to sell shares ({expected_results.is_worth_selling}), got {results.is_worth_selling}"
+        if price > 0.95 and shares > results.shares_sold:
+            shares_sold = shares - results.shares_sold
+            results.shares_sold += shares_sold
+            results.money_earned += shares_sold * price
 
         # Update the token price in the mock client and run the auto market job
         token_client.price = price
@@ -131,6 +152,12 @@ def auto_market_results(
         assert results.price_limit_borders_passed == expected_results.price_limit_borders_passed, \
             f"Expected price limit borders {expected_results.price_limit_borders_passed}, got {results.price_limit_borders_passed}"
 
+    for order in order_client.orders:
+        if order.side == BUY:
+            results.money_spent += order.size * order.price
+            results.shares_bought += order.size
+
+    results.is_worth = results.money_earned > results.money_spent
     return results
 
 
@@ -170,10 +197,38 @@ def serie_profitability_historic(
     :param historic_prices: A list of `HistoricPrice` instances containing price and timestamp data.
     :return: An `AutoMarketResults` instance with the results of the test.
     """
-    return [
-        event_profitability_historic(auto_market, prices)
-        for prices in historic_prices
-    ]
+    results: list[AutoMarketResults] = []
+    total = len(historic_prices)
+    current = 0
+    logger.debug(f"Calculating results for {total} events")
+    for prices in historic_prices:
+        current += 1
+        progress_percentage = (current / total) * 100
+        logger.debug(f"{current} event {progress_percentage}%")
+        result = event_profitability_historic(auto_market, prices)
+        results.append(result)
+
+    logger.debug(f"Serie profitability results: {len(results)} events")
+    if results:
+        flips = sum(result.number_of_flips for result in results)
+        equalize = sum(result.number_of_50_equalize for result in results)
+        events_with_shares_bought = sum(1 for result in results if result.are_shares_bought)
+        events_with_worth_selling = sum(1 for result in results if result.is_worth_selling)
+        events_with_worth_waiting = sum(1 for result in results if result.is_worth_waiting)
+        events_with_flips = sum(1 for result in results if result.number_of_flips > 0)
+        events_with_50_equalize = sum(1 for result in results if result.number_of_50_equalize > 0)
+        events_worth = sum(1 for result in results if result.is_worth)
+        total_spent = round(sum(result.money_spent for result in results), 2)
+        total_earned = round(sum(result.money_earned for result in results), 2)
+        final_money = total_earned - total_spent
+        logger.debug(f"Events with shares bought: {events_with_shares_bought}, "
+                     f"worth selling: {events_with_worth_selling}, "
+                     f"worth waiting: {events_with_worth_waiting}")
+        logger.debug(f"Total flips: {flips}, total 50% equalize: {equalize}")
+        logger.debug(f"Events with flips: {events_with_flips}, 50% equalize: {events_with_50_equalize}")
+        logger.debug(f"Events worth: {events_worth}, total spent: {total_spent}$, total earned: {total_earned}$, "
+                     f"final money: {final_money}$")
+    return results
 
 
 def load_historic_prices(filename: str) -> SerieHistoricPrice:

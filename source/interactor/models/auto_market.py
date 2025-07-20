@@ -1,5 +1,6 @@
 import time
 from typing import final
+import concurrent.futures
 
 from py_clob_client.clob_types import OrderType, OrderArgs
 from py_clob_client.order_builder.constants import BUY, SELL
@@ -118,18 +119,25 @@ class AutoMarket:
                     self.shares[token.token_id] -= size
             else:
                 self.shares[token.token_id] += size
-                time.sleep(1)
-                # Place limit order for auto sell
-                self.trade_token(token=token,
-                                 side=SELL,
-                                 size=size,
-                                 price=self.autosell_price,
-                                 order_type=OrderType.GTC)
+                # Launch auto-sell in separate thread
+                with concurrent.futures.ThreadPoolExecutor() as executor:
+                    executor.submit(self._place_auto_sell_order, token, size)
         except Exception as e:
             logger.error(f"Tried {order_type} {side} {size} at {price} at ET {self.et_date_utils.get_et_datetime_now()}, token {token}")
             logger.error(f"Error posting order: {e}")
             return False
         return True
+
+    @final
+    def _place_auto_sell_order(self, token: Token, size: int):
+        time.sleep(10)  # Wait a moment before placing sell order
+        self.trade_token(
+            token=token,
+            side=SELL,
+            size=size,
+            price=self.autosell_price,
+            order_type=OrderType.GTC
+        )
 
     @final
     def job(self):
@@ -174,7 +182,16 @@ class AutoMarket:
         return False
 
     def shares_to_buy(self, token: Token) -> int:
-        return 5
+        # Minimum shares to buy is 5 and one dollar worth of shares
+        price = round(token.price, 2)
+        if price <= 0:
+            return 0
+        shares = 1.0 / price
+        if shares < 5:
+            shares = 5
+        else:
+            shares = round(shares, 0) + 1
+        return shares
 
     @final
     @staticmethod
