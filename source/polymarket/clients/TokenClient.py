@@ -2,6 +2,7 @@ from typing import Protocol, runtime_checkable
 
 from py_clob_client.client import ClobClient
 
+from source.logger.logger import logger
 from source.polymarket.client import client as poly_client
 from source.polymarket.type_alias import TokenId, TokenPrice
 
@@ -28,6 +29,7 @@ class TokenClient(TokenClientProtocol):
         if not isinstance(price, float):
             try:
                 price = float(price)
-            except ValueError:
+            except ValueError as e:
+                logger.error(f"Failed to convert price to float: {e}")
                 return None
         return round(price, 3)
