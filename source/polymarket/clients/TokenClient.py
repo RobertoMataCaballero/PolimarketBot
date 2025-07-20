@@ -25,4 +25,9 @@ class TokenClient(TokenClientProtocol):
         price = json.get("price")
         if price is None:
             return None
+        if not isinstance(price, float):
+            try:
+                price = float(price)
+            except ValueError:
+                return None
         return round(price, 3)

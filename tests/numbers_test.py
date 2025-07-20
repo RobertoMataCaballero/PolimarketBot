@@ -28,6 +28,24 @@ def test_round_number():
     assert round_number(51.8888, 5) == 51.8888
 
 
+def test_string_to_float():
+    string = "51.1111"
+    assert isinstance(string, str)
+    assert float(string) == 51.1111
+
+
+def test_int_to_float():
+    integer = 51
+    assert isinstance(integer, int)
+    assert float(integer) == 51.0
+
+
+def test_float_to_float():
+    number = 51.1111
+    assert isinstance(number, float)
+    assert float(number) == 51.1111
+
+
 def number_between_range(number: float, minimum: float, maximum: float):
     is_in_range = minimum <= number <= maximum
     assert is_in_range
