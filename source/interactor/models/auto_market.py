@@ -116,7 +116,7 @@ class AutoMarket:
             logger.debug(resp)
             if side == SELL:
                 if order_type == OrderType.FAK or order_type == OrderType.FOK:
-                    pass #self.shares[token.token_id] -= size
+                    self.shares[token.token_id] -= size
             else:
                 self.shares[token.token_id] += size
                 # Launch auto-sell in separate thread
@@ -125,6 +125,13 @@ class AutoMarket:
         except Exception as e:
             logger.error(f"Tried {order_type} {side} {size} at {price} at ET {self.et_date_utils.get_et_datetime_now()}, token {token}")
             logger.error(f"Error posting order: {e}")
+            # Workaround for the case where the order is posted but an error is returned
+            # Possible bug at py-clob-client
+            if side == BUY:
+                self.shares[token.token_id] += size
+                # Launch auto-sell in separate thread
+                with concurrent.futures.ThreadPoolExecutor() as executor:
+                    executor.submit(self._place_auto_sell_order, token, size)
             return False
         return True
 
