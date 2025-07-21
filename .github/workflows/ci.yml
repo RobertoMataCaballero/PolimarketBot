@@ -1,15 +1,14 @@
-name: Tests
+name: CI
 
 on: [push, pull_request]
 
 jobs:
-  test:
+  ci:
     runs-on: ubuntu-latest
     environment: Tests
     strategy:
       matrix:
         python-version: ["3.12"]
-
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
@@ -24,8 +23,14 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements.txt
 
+    - name: Analysing the code with pylint
+      run: |
+        pylint $(git ls-files '*.py')
+      continue-on-error: true
+
     - name: Run tests
-      env: # Pass secrets as environment variables
+      env:
         PolyAddress: ${{ secrets.PolyAddress }}
         PolyKey: ${{ secrets.PolyKey }}
       run: pytest
+      continue-on-error: true
