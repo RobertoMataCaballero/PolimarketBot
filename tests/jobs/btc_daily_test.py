@@ -1,10 +1,15 @@
+"""Test cases for the BTC Daily Auto Market Interactor."""
 from source.interactor.btc.btc_daily_automarket import BTCDailyMarket
+from tests.mocks.et_datetime_utils_mock import ETDateUtilsMock
 from tests.mocks.market import MarketMocks
+from tests.mocks.order_client_mock import OrderClientMock
 from tests.mocks.prices import PriceMocks
+from tests.mocks.token_client_mock import TokenClientInverseMock
 from tests.suite.results.auto_market_analyzer import auto_market_results, AutoMarketResults, PRICE_LIMIT_BORDERS
 
 
 def test_result_linear():
+    """Test the result of a linear price movement in the auto market."""
     prices = PriceMocks.price_linear()
     market = MarketMocks.market()
     auto_market = BTCDailyMarket(market=market)
@@ -27,6 +32,7 @@ def test_result_linear():
 
 
 def test_result_linear_inverse():
+    """Test the result of a linear price movement in the auto market with inverse prices."""
     prices = PriceMocks.price_linear()
     inverse_prices = PriceMocks.inverse_prices(prices)
     market = MarketMocks.market()
@@ -42,3 +48,25 @@ def test_result_linear_inverse():
     auto_market_results(auto_market=auto_market,
                         prices=inverse_prices,
                         expected_results=results)
+
+def test_autobuy():
+    """Test the auto-buy functionality."""
+    market = MarketMocks.market()
+    token = market.tokens[0]
+    token_client = TokenClientInverseMock(token_id=token.token_id)
+    auto_market = BTCDailyMarket(
+        market=market,
+        token_client=token_client,
+        order_client=OrderClientMock(),
+        et_date_utils=ETDateUtilsMock()
+    )
+
+    assert not auto_market.should_buy(token=token)
+    assert auto_market.shares[token.token_id] == 0.0
+
+    token.price = 0.70
+    assert auto_market.should_buy(token=token)
+    auto_market.shares[token.token_id] = 5
+
+    assert not auto_market.should_buy(token=token)
+    assert auto_market.shares[token.token_id] == 5

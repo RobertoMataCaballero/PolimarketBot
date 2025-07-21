@@ -157,6 +157,7 @@ class AutoMarket:
                 self.trade_token(token, SELL, shares, token.price)
 
     def should_sell(self, token: Token) -> bool:
+        """Determine if the token should be sold."""
         shares = self.shares[token.token_id]
         if shares == 0:
             return False
@@ -175,6 +176,7 @@ class AutoMarket:
                 self.trade_token(token, BUY, shares, token.price)
 
     def should_buy(self, token: Token) -> bool:
+        """Determine if the token should be bought."""
         if token.winner:
             return False
         if self.market.closed:
