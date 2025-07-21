@@ -49,16 +49,6 @@ class AutoMarketResults:
     number_of_flips: int = 0
     number_of_50_equalize: int = 0
 
-    def __str__(self):
-        max_border = max(self.price_limit_borders_passed) if self.price_limit_borders_passed else "None"
-        string = (f"bought={self.are_shares_bought}, "
-                  f"max_border={max_border}, "
-                  f"worth_sel={self.is_worth_selling}, "
-                  f"worth_wait={self.is_worth_waiting}, "
-                  f"flips={self.number_of_flips}, "
-                  f"50_equalize={self.number_of_50_equalize}")
-        return string
-
 
 def auto_market_results(
         auto_market: AutoMarket,
@@ -147,17 +137,18 @@ def auto_market_results(
             assert expected_results.is_worth_waiting == results.is_worth_waiting, \
                 f"Expected value to be worth waiting for resolution ({expected_results.is_worth_waiting}), got {results.is_worth_waiting}"
 
-    if expected_results:
-        assert results == expected_results, f"Expected results {expected_results}, got {results}"
-        assert results.price_limit_borders_passed == expected_results.price_limit_borders_passed, \
-            f"Expected price limit borders {expected_results.price_limit_borders_passed}, got {results.price_limit_borders_passed}"
-
     for order in order_client.orders:
         if order.side == BUY:
             results.money_spent += order.size * order.price
             results.shares_bought += order.size
 
     results.is_worth = results.money_earned > results.money_spent
+
+    if expected_results:
+        assert results == expected_results, f"Expected results {expected_results}, got {results}"
+        assert results.price_limit_borders_passed == expected_results.price_limit_borders_passed, \
+            f"Expected price limit borders {expected_results.price_limit_borders_passed}, got {results.price_limit_borders_passed}"
+
     return results
 
 

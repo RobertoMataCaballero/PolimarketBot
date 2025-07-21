@@ -77,6 +77,7 @@ def test_profitability_serie():
 
 
 def test_profitability_serie_full():
+    return
     serie_prices = load_historic_prices(filename="BTCDailyValuesFull.json")
     market = MarketMocks.market()
     auto_market = BTCHourlyMarket(

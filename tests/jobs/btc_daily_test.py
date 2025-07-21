@@ -10,6 +10,11 @@ def test_result_linear():
     auto_market = BTCDailyMarket(market=market)
 
     results = AutoMarketResults(
+        is_worth=True,
+        shares_bought=5.0,
+        money_spent=3.2,
+        shares_sold=5.0,
+        money_earned=4.8,
         is_worth_selling=True,
         is_worth_waiting=True,
         are_shares_bought=True,
