@@ -13,18 +13,46 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # Fetch full history for proper diff
+
+    - name: Check for changes in source or tests folders
+      id: changed-files
+      run: |
+        if [ "${{ github.event_name }}" == "pull_request" ]; then
+          # For PRs, compare against the base branch
+          CHANGED_FILES=$(git diff --name-only --diff-filter=ACMRT ${{ github.event.pull_request.base.sha }} ${{ github.sha }})
+        else
+          # For pushes, compare against the previous commit
+          CHANGED_FILES=$(git diff --name-only --diff-filter=ACMRT HEAD~1 HEAD)
+        fi
+        
+        # Check if any files in source/ or tests/ folders were changed
+        SOURCE_TESTS_CHANGED=$(echo "$CHANGED_FILES" | grep -E '^(source/|tests/)' || true)
+        
+        if [ -z "$SOURCE_TESTS_CHANGED" ]; then
+          echo "No files changed in source/ or tests/ folders"
+          echo "run_tests=false" >> $GITHUB_OUTPUT
+        else
+          echo "Changes detected in source/ or tests/ folders:"
+          echo "$SOURCE_TESTS_CHANGED"
+          echo "run_tests=true" >> $GITHUB_OUTPUT
+        fi
 
     - name: Set up Python ${{ matrix.python-version }}
+      if: steps.changed-files.outputs.run_tests == 'true'
       uses: actions/setup-python@v3
       with:
         python-version: ${{ matrix.python-version }}
 
     - name: Install dependencies
+      if: steps.changed-files.outputs.run_tests == 'true'
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
 
     - name: Run tests
+      if: steps.changed-files.outputs.run_tests == 'true'
       env: # Pass secrets as environment variables
         PolyAddress: ${{ secrets.PolyAddress }}
         PolyKey: ${{ secrets.PolyKey }}
