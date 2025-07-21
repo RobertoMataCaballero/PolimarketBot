@@ -116,7 +116,7 @@ class AutoMarket:
             logger.debug(resp)
             if side == SELL:
                 if order_type == OrderType.FAK or order_type == OrderType.FOK:
-                    self.shares[token.token_id] -= size
+                    pass #self.shares[token.token_id] -= size
             else:
                 self.shares[token.token_id] += size
                 # Launch auto-sell in separate thread
