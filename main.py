@@ -4,6 +4,7 @@ import time
 import schedule
 
 from source.dates.esp_timezone import debug
+from source.interactor.accounts import polygambler_job
 from source.interactor.btc import btc_hourly_job, btc_daily_job, btc_daily_price
 from source.interactor.main import get_status
 from source.logger.logger import logger
@@ -26,6 +27,8 @@ def launch_jobs():
     btc_daily_job.start()
     time.sleep(1)
     btc_daily_price.start()
+    time.sleep(1)
+    polygambler_job.start()
 
 def loop():
     logger.info("Scheduler started. Press Ctrl+C to exit.")

@@ -6,3 +6,6 @@ YES="yes"
 NO="no"
 UP="up"
 DOWN="down"
+
+TIMEOUT: float = 10.0
+"""Default timeout for requests in seconds."""

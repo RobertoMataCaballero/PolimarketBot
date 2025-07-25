@@ -51,8 +51,8 @@ def test_abandoned_50():
     assert auto_market.abandoned_50 is True
     assert auto_market.is_going_to_flip is True
 
-    assert auto_market.shares[market.tokens[0].token_id] > 0
-    assert auto_market.shares[market.tokens[1].token_id] == 0
+    assert auto_market.shares[market.tokens[0].token_id] == 0
+    assert auto_market.shares[market.tokens[1].token_id] > 0
 
 
 def test_profitability_day_one():

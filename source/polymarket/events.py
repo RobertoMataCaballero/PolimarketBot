@@ -2,6 +2,7 @@ import requests
 
 from source.config.debug import is_debug_active
 from source.logger.logger import logger
+from source.polymarket.constants import TIMEOUT
 from source.polymarket.markets import MarketClient, MarketClientProtocol
 from source.polymarket.models.event import Event
 from source.polymarket.models.market import Market
@@ -29,7 +30,11 @@ class EventClient(EventClientProtocol):
         url = "https://gamma-api.polymarket.com/events"
         querystring = {"id": event_id}
 
-        response = requests.request("GET", url, params=querystring, verify=is_debug_active != True)
+        response = requests.request("GET",
+                                    url,
+                                    params=querystring,
+                                    verify=not is_debug_active,
+                                    timeout=TIMEOUT)
         json = response.json()
         if json and len(json) > 0:
             return json[0]

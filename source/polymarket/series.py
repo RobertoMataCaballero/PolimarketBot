@@ -2,6 +2,7 @@ import requests
 
 from source.config.debug import is_debug_active
 from source.logger.logger import logger
+from source.polymarket.constants import TIMEOUT
 from source.polymarket.events import EventClientProtocol, EventClient
 from source.polymarket.models.event import Event
 from source.polymarket.models.serie import Serie
@@ -36,7 +37,8 @@ class SerieClient(SerieClientProtocol):
         response = requests.request(method="GET",
                                     url=url,
                                     params=querystring,
-                                    verify=not is_debug_active)
+                                    verify=not is_debug_active,
+                                    timeout=TIMEOUT)
         json = response.json()
         if json and len(json) > 0:
             return json[0]

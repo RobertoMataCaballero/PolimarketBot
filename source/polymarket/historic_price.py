@@ -2,6 +2,7 @@ import requests
 
 from source.config.debug import is_debug_active
 from source.logger.logger import logger
+from source.polymarket.constants import TIMEOUT
 
 
 def get_historic_prices(token_id: str, start: str, end: str, interval: str = "6h"):
@@ -12,7 +13,11 @@ def get_historic_prices(token_id: str, start: str, end: str, interval: str = "6h
                    "market": token_id}
     # "interval":interval}
 
-    response = requests.request("GET", url, params=querystring, verify=is_debug_active != True)
+    response = requests.request("GET",
+                                url,
+                                params=querystring,
+                                verify=not is_debug_active,
+                                timeout=TIMEOUT)
     json = response.json()
     history = json["history"]
 

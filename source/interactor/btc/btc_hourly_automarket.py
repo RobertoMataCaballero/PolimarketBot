@@ -34,7 +34,7 @@ class BTCHourlyMarket(AutoMarket):
             return False
         if minute < 3 or minute > 58:
             return False
-        if self.is_going_to_flip and token == self.favourite_token() and token.price <= 0.84:
+        if self.is_going_to_flip and token == self.favourite_token() and token.price >= 0.84:
             return True # return True for linear safe prediction
         if self.abandoned_50 and (0.50 < price < 0.55):
             self.is_going_to_flip = True
