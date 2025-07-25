@@ -22,8 +22,6 @@ def startup():
 
 def launch_jobs():
     time.sleep(1) # Pauses execution for 1 second
-    btc_hourly_job.start()
-    time.sleep(1)
     btc_daily_job.start()
     time.sleep(1)
     btc_daily_price.start()
