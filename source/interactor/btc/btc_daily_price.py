@@ -8,7 +8,6 @@ from source.logger.logger import logger
 from source.polymarket.constants import YES
 from source.polymarket.series import SerieClient, SerieClientProtocol
 
-job = None
 class BTCDailyPriceJob(AutoJob):
     def __init__(self,
                  serie_client: SerieClientProtocol = SerieClient()):
@@ -53,8 +52,3 @@ def debug():
     logger.debug("debug")
     job = BTCDailyPriceJob()
     logger.debug(job)
-
-def start():
-    global job
-    job = BTCDailyPriceJob()
-    job.start()

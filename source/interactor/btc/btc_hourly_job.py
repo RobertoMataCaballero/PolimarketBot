@@ -9,7 +9,6 @@ from source.interactor.models.auto_market import AutoMarket
 from source.logger.logger import logger
 from source.polymarket.series import slug_btc_updown_hourly, SerieClient, SerieClientProtocol
 
-job = None
 class BTCHourlyJob(AutoJob):
     def __init__(self,
                  serie_client: SerieClientProtocol = SerieClient()):
@@ -54,8 +53,3 @@ class BTCHourlyJob(AutoJob):
             return
         schedule.every(1).hour.at(":01").do(self.get_current_market)
         schedule.every(1).minute.do(self.buy)
-
-def start():
-    global job
-    job = BTCHourlyJob()
-    job.start()

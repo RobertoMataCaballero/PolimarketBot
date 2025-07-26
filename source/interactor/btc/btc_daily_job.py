@@ -8,7 +8,6 @@ from source.interactor.models.auto_market import AutoMarket
 from source.logger.logger import logger
 from source.polymarket.series import slug_btc_updown_daily, SerieClient, SerieClientProtocol
 
-job = None
 class BTCDailyJob(AutoJob):
     def __init__(self,
                  serie_client: SerieClientProtocol = SerieClient()):
@@ -55,8 +54,3 @@ class BTCDailyJob(AutoJob):
         schedule.every(1).day.at(time_init).do(self.get_current_market)
         schedule.every(1).day.at(time_buy).do(self.buy)
         schedule.every(1).minute.do(self.buy)
-
-def start():
-    global job
-    job = BTCDailyJob()
-    job.start()

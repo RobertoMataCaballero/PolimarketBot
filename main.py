@@ -4,10 +4,14 @@ import time
 import schedule
 
 from source.dates.esp_timezone import debug
-from source.interactor.accounts import polygambler_job
-from source.interactor.btc import btc_hourly_job, btc_daily_job, btc_daily_price
+from source.interactor.accounts.polygambler_job import PolyGamblerJob
+from source.interactor.btc.btc_daily_job import BTCDailyJob
+from source.interactor.btc.btc_daily_price import BTCDailyPriceJob
 from source.interactor.main import get_status
+from source.interactor.models.auto_job import AutoJob
 from source.logger.logger import logger
+
+jobs: list[AutoJob] = []
 
 
 def startup():
@@ -20,13 +24,18 @@ def startup():
     time.sleep(1)
     loop()
 
+
 def launch_jobs():
-    time.sleep(1) # Pauses execution for 1 second
-    btc_daily_job.start()
-    time.sleep(1)
-    btc_daily_price.start()
-    time.sleep(1)
-    polygambler_job.start()
+    global jobs
+    jobs = [
+        BTCDailyJob(),
+        BTCDailyPriceJob(),
+        PolyGamblerJob()
+    ]
+    for job in jobs:
+        job.start()
+        time.sleep(1)  # Pauses execution for 1 second
+
 
 def loop():
     logger.info("Scheduler started. Press Ctrl+C to exit.")
