@@ -11,7 +11,8 @@ def get_historic_serie(slug: str,
     for event in events:
         event_id = event["id"]
         event_name = event["title"]
-        is_event_closed = event["closed"]
+        is_event_closed = event.get("closed") is True
+        is_event_archived = event.get("archived") is True
         # if counter > 5:
         #    break
         if not is_event_closed:
