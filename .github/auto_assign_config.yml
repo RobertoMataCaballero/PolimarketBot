@@ -1,0 +1,11 @@
+# Set to true to add reviewers to pull requests
+addReviewers: true
+reviewers:
+  - PabloLP97
+  - manmanrod
+
+# Set addAssignees to 'author' to set the PR creator as the assignee.
+addAssignees: author
+
+# If you want to run for all PRs, you need to enable it to run on drafts.
+runOnDraft: true
