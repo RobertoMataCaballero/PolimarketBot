@@ -1,0 +1,7 @@
+# Add 'enhancement' label to any PR where the head branch name starts with `feature` or has a `feature` section in the name
+enhancement:
+  - head-branch: [ '^feature', 'feature' ]
+
+# Add 'bug' label to any PR where the head branch name starts with `bugfix` or has a `bugfix` section in the name
+bug:
+  - head-branch: [ '^bugfix', 'bugfix', '^fix', 'fix', '^bug', 'bug', '^issue', 'issue' ]
