@@ -1,53 +1,17 @@
 import json
-from dataclasses import dataclass, field
 from pathlib import Path
 
 from py_clob_client.order_builder.constants import BUY
 
 from source.interactor.models.auto_market import AutoMarket
 from source.logger.logger import logger
-from source.polymarket.type_alias import TokenPrice
 from tests.mocks.et_datetime_utils_mock import ETDateUtilsMock
 from tests.mocks.order_client_mock import OrderClientMock
 from tests.mocks.poly_token import TokenMocks
 from tests.mocks.prices import Prices, PriceMocks
 from tests.mocks.token_client_mock import TokenClientInverseMock
-
-PRICE_LIMIT_BORDERS: set[int] = {0, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 100}
-
-type TimeStamp = int
-type Times = list[TimeStamp]
-
-
-@dataclass
-class HistoricPrice:
-    """
-    Represents a historic price with an associated timestamp.
-    """
-    price: TokenPrice
-    timestamp: TimeStamp
-
-
-type EventHistoricPrice = list[HistoricPrice]
-type SerieHistoricPrice = list[EventHistoricPrice]
-
-
-@dataclass
-class AutoMarketResults:
-    """
-    Results for testing the AutoMarket.
-    """
-    is_worth: bool = False
-    are_shares_bought: bool = True
-    shares_bought: float = 0.0
-    shares_sold: float = 0.0
-    money_spent: float = 0.0
-    money_earned: float = 0.0
-    price_limit_borders_passed: set[int] = field(default_factory=lambda: PRICE_LIMIT_BORDERS.copy())
-    is_worth_selling: bool = True
-    is_worth_waiting: bool = True
-    number_of_flips: int = 0
-    number_of_50_equalize: int = 0
+from tests.suite.results.models import Times, AutoMarketResults, PRICE_LIMIT_BORDERS, EventHistoricPrice, \
+    SerieHistoricPrice, SerieResult, HistoricPrice
 
 
 def auto_market_results(
@@ -180,7 +144,7 @@ def event_profitability_historic(
 def serie_profitability_historic(
         auto_market: AutoMarket,
         historic_prices: SerieHistoricPrice
-) -> list[AutoMarketResults]:
+) -> SerieResult:
     """
     Test the profitability of an auto market over a series of historic prices.
 
@@ -219,7 +183,7 @@ def serie_profitability_historic(
         logger.debug(f"Events with flips: {events_with_flips}, 50% equalize: {events_with_50_equalize}")
         logger.debug(f"Events worth: {events_worth}, total spent: {total_spent}$, total earned: {total_earned}$, "
                      f"final money: {final_money}$")
-    return results
+    return SerieResult.from_results(results)
 
 
 def load_historic_prices(filename: str) -> SerieHistoricPrice:

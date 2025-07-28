@@ -5,7 +5,8 @@ from tests.mocks.market import MarketMocks
 from tests.mocks.order_client_mock import OrderClientMock
 from tests.mocks.prices import PriceMocks
 from tests.mocks.token_client_mock import TokenClientInverseMock
-from tests.suite.results.auto_market_analyzer import auto_market_results, AutoMarketResults, PRICE_LIMIT_BORDERS
+from tests.suite.results.auto_market_analyzer import auto_market_results, AutoMarketResults, PRICE_LIMIT_BORDERS, \
+    load_historic_prices, event_profitability_historic, serie_profitability_historic
 
 
 def test_result_linear():
@@ -49,6 +50,7 @@ def test_result_linear_inverse():
                         prices=inverse_prices,
                         expected_results=results)
 
+
 def test_autobuy():
     """Test the auto-buy functionality."""
     market = MarketMocks.market()
@@ -70,3 +72,35 @@ def test_autobuy():
 
     assert not auto_market.should_buy(token=token)
     assert auto_market.shares[token.token_id] == 5
+
+
+def test_profitability_day_one():
+    serie_prices = load_historic_prices(filename="BTCDailyValues.json")
+    event_prices = serie_prices[0]
+    market = MarketMocks.market()
+    auto_market = BTCDailyMarket(
+        market=market
+    )
+    result = event_profitability_historic(auto_market=auto_market, historic_prices=event_prices)
+    assert result.number_of_flips == 1
+
+
+def test_profitability_serie():
+    serie_prices = load_historic_prices(filename="BTCDailyValues.json")
+    market = MarketMocks.market()
+    auto_market = BTCDailyMarket(
+        market=market
+    )
+    result = serie_profitability_historic(auto_market=auto_market, historic_prices=serie_prices)
+    assert result.events == 6
+
+
+def test_profitability_serie_full():
+    return
+    serie_prices = load_historic_prices(filename="BTCDailyValuesFull.json")
+    market = MarketMocks.market()
+    auto_market = BTCDailyMarket(
+        market=market
+    )
+    result = serie_profitability_historic(auto_market=auto_market, historic_prices=serie_prices)
+    assert result.events == 97

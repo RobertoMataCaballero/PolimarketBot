@@ -8,6 +8,7 @@ from source.polymarket.models.event import Event
 from source.polymarket.models.market import Market
 from source.polymarket.type_alias import EventId
 
+id_bitcoin_up_or_down_july_26_6pm_et = "33985"
 id_bitcoin_up_or_down_on_june_13 = "26692"
 id_bitcoin_price_on_july_9 = "30441"
 

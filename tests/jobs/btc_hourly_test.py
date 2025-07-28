@@ -55,33 +55,33 @@ def test_abandoned_50():
     assert auto_market.shares[market.tokens[1].token_id] > 0
 
 
-def test_profitability_day_one():
-    serie_prices = load_historic_prices(filename="BTCDailyValues.json")
+def test_profitability_hour_one():
+    serie_prices = load_historic_prices(filename="BTCHourlyValues.json")
     event_prices = serie_prices[0]
     market = MarketMocks.market()
     auto_market = BTCHourlyMarket(
         market=market
     )
     result = event_profitability_historic(auto_market=auto_market, historic_prices=event_prices)
-    assert result.number_of_flips == 1
+    assert result.number_of_flips == 0
 
 
 def test_profitability_serie():
-    serie_prices = load_historic_prices(filename="BTCDailyValues.json")
+    serie_prices = load_historic_prices(filename="BTCHourlyValues.json")
     market = MarketMocks.market()
     auto_market = BTCHourlyMarket(
         market=market
     )
     result = serie_profitability_historic(auto_market=auto_market, historic_prices=serie_prices)
-    assert len(result) == 6
+    assert result.events == 3
 
 
 def test_profitability_serie_full():
     return
-    serie_prices = load_historic_prices(filename="BTCDailyValuesFull.json")
+    serie_prices = load_historic_prices(filename="BTCHourlyValuesFull.json")
     market = MarketMocks.market()
     auto_market = BTCHourlyMarket(
         market=market
     )
     result = serie_profitability_historic(auto_market=auto_market, historic_prices=serie_prices)
-    assert len(result) == 97
+    assert result.events == 1405

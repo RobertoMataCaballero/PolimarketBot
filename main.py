@@ -3,6 +3,7 @@ import time
 
 import schedule
 
+from source.config.debug import is_test
 from source.dates.esp_timezone import debug
 from source.interactor.accounts.polygambler_job import PolyGamblerJob
 from source.interactor.btc.btc_daily_job import BTCDailyJob
@@ -16,6 +17,9 @@ jobs: list[AutoJob] = []
 
 def startup():
     logger.info("Starting up...")
+    if is_test():
+        logger.critical("Running in test mode, skipping script launch.")
+        return
     time.sleep(1)
     get_status()
     time.sleep(1)

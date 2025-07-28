@@ -5,6 +5,7 @@ import concurrent.futures
 from py_clob_client.clob_types import OrderType, OrderArgs
 from py_clob_client.order_builder.constants import BUY, SELL
 
+from source.config.debug import is_test
 from source.dates.et_timezone import ETDateUtils
 from source.logger.logger import logger
 from source.polymarket.clients.OrderClient import OrderClientProtocol, OrderClient
@@ -137,7 +138,8 @@ class AutoMarket:
 
     @final
     def _place_auto_sell_order(self, token: Token, size: int):
-        time.sleep(10)  # Wait a moment before placing sell order
+        if not is_test():
+            time.sleep(10)  # Wait a moment before placing sell order
         self.trade_token(
             token=token,
             side=SELL,

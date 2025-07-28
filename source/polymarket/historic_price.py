@@ -5,13 +5,19 @@ from source.logger.logger import logger
 from source.polymarket.constants import TIMEOUT
 
 
-def get_historic_prices(token_id: str, start: str, end: str, interval: str = "6h"):
+def get_historic_prices(token_id: str,
+                        start: int,
+                        end: int,
+                        interval: str | None = None):
     url = "https://clob.polymarket.com/prices-history"
 
+    start = str(int(start))  # convert to string for the query
+    end = str(int(end))  # convert to string for the query
     querystring = {"startTs": start,
                    "endTs": end,
                    "market": token_id}
-    # "interval":interval}
+    if interval is not None:
+        querystring["interval"] = interval
 
     response = requests.request("GET",
                                 url,
