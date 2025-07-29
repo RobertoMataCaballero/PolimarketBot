@@ -10,7 +10,7 @@ class BTCDailyMarket(AutoMarket):
         favourite_token = self.favourite_token()
         if token != favourite_token:
             return False
-        already_bought = self.shares[favourite_token.token_id] > 0
+        already_bought = any(share != 0 for share in self.shares.values())
         if already_bought:
             return False
         if token.price > 0.63:

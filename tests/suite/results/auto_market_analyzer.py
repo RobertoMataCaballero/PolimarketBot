@@ -44,6 +44,7 @@ def auto_market_results(
         market.tokens = [token]
     token = market.tokens[0]
     assert token is not None, "Expected a token to be present in the market"
+    auto_market.shares.clear()
     auto_market.shares[token.token_id] = 0
 
     token_client = TokenClientInverseMock(token_id=token.token_id)
