@@ -26,7 +26,11 @@ class BTCDailyPriceJob(AutoJob):
     def get_current_event(self):
         expected_title = ETDateUtils.get_et_day_month_for_dailies()
         event = self.serie_client.get_serie_event(self.serie_slug, expected_title)
-        self.event = AutoEvent(event)
+        if event:
+            self.event = AutoEvent(event)
+        else:
+            logger.error(f"Event with title '{expected_title}' not found in serie '{self.serie_slug}'")
+            self.event = None
 
     def schedule(self):
         if not self.event:

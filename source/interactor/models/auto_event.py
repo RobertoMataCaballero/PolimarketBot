@@ -9,7 +9,9 @@ class AutoEvent:
                  event: Event,
                  event_client: EventClientProtocol = EventClient()):
         self.event = event
-        self.markets = [AutoMarket(market) for market in event.markets if not market.closed]
+        self.markets: list[AutoMarket] = []
+        if event:
+            self.markets = [AutoMarket(market) for market in event.markets if not market.closed]
         self.event_client = event_client
 
     def __eq__(self, other):
