@@ -33,9 +33,6 @@ class BTCDailyPriceJob(AutoJob):
             self.event = None
 
     def schedule(self):
-        if not self.event:
-            logger.error("Event not found")
-            return
         hour = get_local_et_12pm_hour_string()
         time_init = f"{hour}:04"
 
