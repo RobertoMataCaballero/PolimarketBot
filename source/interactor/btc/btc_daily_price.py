@@ -43,6 +43,9 @@ class BTCDailyPriceJob(AutoJob):
         if not self.event:
             logger.error("Event not found")
             return
+        if not self.event.markets or len(self.event.markets) == 0:
+            logger.error("Markets not found")
+            return
         first_market = self.event.markets[0]
         last_market = self.event.markets[-1]
         token = last_market.market.get_token_with_name(YES)
