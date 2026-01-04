@@ -53,4 +53,4 @@ class BTCDailyJob(AutoJob):
 
         schedule.every(1).day.at(time_init).do(self.get_current_market)
         schedule.every(1).day.at(time_buy).do(self.buy)
-        schedule.every(1).minute.do(self.buy)
+        schedule.every(15).seconds.do(self.buy)  # 🚀 CADA 15 SEGUNDOS - Máxima precisión para picos

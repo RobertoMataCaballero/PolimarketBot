@@ -52,4 +52,4 @@ class BTCHourlyJob(AutoJob):
             logger.error("Market not found")
             return
         schedule.every(1).hour.at(":01").do(self.get_current_market)
-        schedule.every(1).minute.do(self.buy)
+        schedule.every(15).seconds.do(self.buy)  # 🚀 CADA 15 SEGUNDOS - Máxima precisión para picos

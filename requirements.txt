@@ -2,6 +2,3 @@ py-clob-client==0.23.0
 pytz==2025.2
 schedule==1.2.2
 requests==2.32.4
-pylint==3.3.7
-pytest==8.4.0
-mypy==1.17.0

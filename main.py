@@ -7,6 +7,7 @@ from source.config.debug import is_test
 from source.dates.esp_timezone import debug
 from source.interactor.accounts.polygambler_job import PolyGamblerJob
 from source.interactor.btc.btc_daily_job import BTCDailyJob
+from source.interactor.btc.btc_hourly_job import BTCHourlyJob
 from source.interactor.btc.btc_daily_price import BTCDailyPriceJob
 from source.interactor.main import get_status
 from source.interactor.models.auto_job import AutoJob
@@ -31,10 +32,10 @@ def startup():
 
 def launch_jobs():
     global jobs
+    # Usar AMBOS: Daily y Hourly para máximas oportunidades
     jobs = [
-        BTCDailyJob(),
-        BTCDailyPriceJob(),
-        PolyGamblerJob()
+        # BTCDailyJob(),    # Mercados diarios
+        BTCHourlyJob()    # Mercados cada hora
     ]
     for job in jobs:
         job.start()

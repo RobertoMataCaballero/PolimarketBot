@@ -1,0 +1,35 @@
+{
+  "timestamp": "2025-08-29T12:50:00.250756",
+  "market_info": {
+    "market_id": null,
+    "market_name": "Bitcoin Up or Down - August 29, 6AM ET",
+    "market_closed": false
+  },
+  "trading_state": {
+    "shares": {
+      "66409773259652806953708243415513532589797683972355478032305844225366449854580": 0,
+      "36117130578001135337625359423076853889612639340195090652331733040417016865541": 0
+    },
+    "entry_prices": {},
+    "highest_prices": {},
+    "trailing_active": {},
+    "last_purchase_time": {},
+    "trend_purchase_lock": {}
+  },
+  "connectivity_state": {
+    "last_successful_connection": "2025-08-29T12:49:59.761889",
+    "connection_failures": 0,
+    "is_paused_for_reconnection": false
+  },
+  "risk_state": {
+    "daily_losses": 0.0,
+    "last_reset_date": "2025-08-29",
+    "consecutive_losses": 0,
+    "is_paused_for_losses": false,
+    "last_volatility_pause": null
+  },
+  "stop_loss_state": {
+    "high_volatility_mode": false,
+    "last_price_validation": {}
+  }
+}

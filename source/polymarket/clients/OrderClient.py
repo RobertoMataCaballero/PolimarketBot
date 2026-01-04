@@ -46,7 +46,13 @@ class OrderClient(OrderClientProtocol):
                    order_type: OrderType) -> OrderResponse:
         response = self.client.post_order(order=order,
                                           orderType=order_type)
-        response_dict = json.loads(response)
+        
+        # Manejar tanto dict como string JSON
+        if isinstance(response, dict):
+            response_dict = response
+        else:
+            response_dict = json.loads(response)
+            
         order_response = OrderResponse(
             error_msg=response_dict.get('errorMsg', ''),
             making_amount=response_dict.get('makingAmount', ''),
